@@ -32,7 +32,7 @@ a{color:var(--lamp)}
 .hbtn{background:var(--bg3);padding:0 14px;font-weight:700;font-size:14px}
 </style>
 <header class="hud">
- <h1>Steady Hands <span class="ver">v1.1</span><small id="nightLbl">Home dialysis nights</small></h1>
+ <h1>Steady Hands <span class="ver">v1.2</span><small id="nightLbl">Home dialysis nights</small></h1>
  <div class="meter"><span>Fistula health <b id="mH">100</b></span><div class="bar"><i id="bH" style="width:100%;background:var(--good)"></i></div></div>
  <div class="meter"><span>Infection risk <b id="mI">0</b></span><div class="bar"><i id="bI" style="width:0;background:#e3b341"></i></div></div>
  <div class="meter"><span>Blood loss <b id="mB">0</b></span><div class="bar"><i id="bB" style="width:0;background:var(--bad)"></i></div></div>
@@ -51,12 +51,19 @@ a{color:var(--lamp)}
 .ph{font-size:clamp(26px,3vw,36px)}
 .sub{margin:6px 0 0;color:var(--mut);min-height:3em}
 .rx{background:#26343a;border-left:4px solid var(--lamp);border-radius:10px;padding:8px 12px;font-size:15px;margin-top:8px}
-.coach{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border-radius:18px;padding:12px 14px;min-height:132px}
+.coach{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border-radius:18px;padding:12px 14px;min-height:108px}
 @media(max-width:820px){.coach{min-height:150px}}
 .coach svg{flex:none;width:44px;height:44px}
 .coach p{margin:0}
 .coach b{display:block;font-size:13px;color:var(--mut)}
-.coach.good{box-shadow:inset 5px 0 var(--good)}.coach.bad{box-shadow:inset 5px 0 var(--bad)}
+.coach.good{box-shadow:inset 5px 0 var(--good)}.coach.bad{box-shadow:inset 5px 0 var(--bad);background:#3a2426}
+.coach .tag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:8px;font-weight:800;font-size:12px}
+.coach.good .tag{background:var(--good);color:#06301b}.coach.bad .tag{background:var(--bad);color:#3a0d0a}
+.toast{position:fixed;z-index:12;padding:6px 12px;border-radius:12px;font-weight:800;font-size:15px;pointer-events:none;animation:toast 1.6s ease-out forwards;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.toast.good{background:var(--good);color:#06301b}.toast.bad{background:var(--bad);color:#3a0d0a}
+@keyframes toast{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes hitb{30%{background:var(--bad);color:#3a0d0a}}@keyframes hitg{30%{background:var(--good);color:#06301b}}
+.card.hitb{animation:hitb .7s}.card.hitg{animation:hitg .7s}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .card{background:var(--bg3);text-align:left;padding:10px 14px;font-weight:700;line-height:1.3;display:flex;gap:10px;align-items:center;transition:transform .12s,background .12s}
 .card:hover:not(:disabled){transform:translateY(-2px);background:#29605f}
@@ -112,7 +119,7 @@ a{color:var(--lamp)}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:3px;z-index:11;animation:fall 2.4s linear forwards;pointer-events:none}
 </style>
-<p class="foot"><b>Steady Hands v1.1</b> (updated December 14, 2026). A practice game, not a training course. Your home dialysis nurse's teaching, your prescription and your machine's manual come first, and your unit may use different numbers or a different order (for example needle spacing, tourniquet use, or which needle comes out first). Nurse Nia is a made-up coach. Heavy bleeding that won't stop or feeling faint: call 911.</p>
+<p class="foot"><b>Steady Hands v1.2</b> (updated December 14, 2026). A practice game, not a training course. Your home dialysis nurse's teaching, your prescription and your machine's manual come first, and your unit may use different numbers or a different order (for example needle spacing, tourniquet use, or which needle comes out first). Nurse Nia is a made-up coach. Heavy bleeding that won't stop or feeling faint: call 911.</p>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 
 <script>
@@ -161,7 +168,7 @@ const NIGHTS=[
  {t:'Buttonhole night',s:'Blunt needles, established tracks',method:'bh',check:'ok',ev:['tape'],
   intro:`Your unit set up buttonholes: a lower arterial track and an upper venous track, both made at about 25 degrees pointing toward your shoulder.`},
  {t:'The 2 a.m. alarm',s:'Long overnight run',method:'rope',check:'ok',ev:['blanket','alarm','vnd'],prevN:2,bruise:1,artRand:1,
-  intro:`A long overnight treatment. Get comfortable, but stay safe. Check tonight's prescription.`}
+  intro:`Your nurse has you back on rope-ladder needling for now. A long overnight treatment: get comfortable, but stay safe. Check tonight's prescription.`}
 ];
 const FIND={
  ok:{look:`Skin looks healthy: no redness, swelling or oozing. Old holes have healed.`,listen:`A steady, low whoosh all along the vein.`,feel:`A strong buzz (the thrill) from the elbow join up the vein.`},
@@ -175,7 +182,8 @@ const EV={
  blanket:{p:`It's getting chilly. Pull the comforter up?`,a:`Blanket up, access arm left out in view`,b:`Tuck the arm in too: the pressure alarm will catch a slipped needle`},
  alarm:{p:`BEEP BEEP. Venous pressure alarm!`,a:`Look at the needles, tape and lines before touching the machine`,b:`Press reset: it usually settles once you stop moving your arm`},
  tape:{p:`The tape over the venous needle has started curling at the edge.`,a:`Peel it off and re-tape with fresh tape`,b:`Press the edge down and add another strip on top`},
- hand:{p:`Your access-arm hand feels cold and tingly, and the fingertips look pale.`,a:`Call your unit's on-call nurse now`,b:`Shake it out and tuck the hand under a warm pillow`}
+ hand:{p:`Your access-arm hand feels cold and tingly, and the fingertips look pale.`,a:`Call your unit's on-call nurse now`,b:`Shake it out and tuck the hand under a warm pillow`},
+ hand2:{p:`An hour later your fingers are numb and it's hard to hold your water cup.`,a:`Stop treatment and call your unit now`,b:`Push through. It'll ease once the pump stops`}
 };
 const VND={'vnd-stop':`Stop the blood pump`,'vnd-press':`Press gauze firmly on the needle site`,'vnd-clamp':`Clamp the venous line`,'vnd-push':`Push the needle back in`,'vnd-towel':`Run to the bathroom for towels`};
 
@@ -191,7 +199,7 @@ function validExists(n){for(let a=2;a<12;a++)for(let v=a+3;v<12;v++)if(!blocked(
 function newGame(seed){
  seed=(seed>>>0)||1;
  const S={seed,r:(Math.imul(seed,2654435761)>>>0)||7,turn:0,night:0,health:100,inf:0,blood:0,score:0,st:'playing',why:'',results:[],guide:[],fb:null,lastSites:null};
- const t=rnd(S);S.trap=t<.2?0:t<.5?1:t<.8?2:-1;
+ const t=rnd(S);S.trap=t<.3?0:t<.65?1:2;
  setupNight(S);return S;
 }
 function setupNight(S){
@@ -204,7 +212,7 @@ function setupNight(S){
   ins:{who:'art',stage:'bevel',bevel:null,angle:null,tries:0,infil:[]},
   nd:{art:{taped:0,flushed:0,in:0},ven:{taped:0,flushed:0,in:0}},loose:0,
   con:{clamped:0,red:null,blue:null,lt:0,spilled:0,seq:[]},
-  w:{tick:0,q:c.ev.slice(),ev:null,ord:[],covered:0,vnd:null,total:0,done:[]},
+  w:{tick:0,q:c.ev.concat(S.night===1&&S.trap===2?['hand']:[]),ev:null,ord:[],covered:0,vnd:null,total:0,done:[]},
   dis:{rinsed:0,clamped:0,tape:0,out:[],hold:null,thrill:0,seq:[]}};
  if(S.night===S.trap)n.prob=rnd(S)<.5?'infection':'nothrill';
  if(c.artRand)n.artDir=rnd(S)<.5?'up':'down';
@@ -240,8 +248,9 @@ const info=(S,t)=>{S.fb={k:'info',t}};
 function endNight(S){
  const n=S.n,sum=n.notes.reduce((a,x)=>a+(x.w||0),0),crit=n.notes.some(x=>x.w>=3);
  n.stars=n.fail?0:sum===0?3:crit?1:sum<=2?2:1;
+ S.weak=S.weak||{};for(const x of n.notes)if(!x.ok)S.weak[x.k]=(S.weak[x.k]||0)+1;
  if(n.placed&&NIGHTS[S.night].method==='rope')S.lastSites=[n.pl.art,n.pl.ven];
- S.results.push({night:S.night+1,stars:n.stars});n.ph='debrief';
+ S.results.push({night:S.night+1,stars:n.stars,retry:(S.retryN&&S.retryN[S.night])||0});n.ph='debrief';
 }
 function failNight(S,why){S.n.fail=why;endNight(S)}
 
@@ -266,7 +275,7 @@ function acts(S){
  case 'insert':{const I=n.ins;
   if(I.stage==='bevel'){A('bevel-up','Bevel facing up');A('bevel-down','Bevel facing down')}
   else if(I.stage==='angle'){A('angle-15','Insert at 15°',{type:'angle'});A('angle-25','Insert at 25°',{type:'angle'});A('angle-50','Insert at 50°',{type:'angle'})}
-  else if(I.stage==='flash'){A('adv-early','Flatten before flashback',{type:'adv'});A('adv-ontime','Flatten on flashback',{type:'adv'});A('adv-late','Flatten too late',{type:'adv'})}
+  else if(I.stage==='flash'){A('adv-early','Flatten before flashback',{type:'adv'});A('adv-ontime','Flatten on flashback',{type:'adv'});A('adv-late','Flatten too late',{type:'adv'});A('adv-miss','Never reached the vein',{type:'adv'})}
   else {A('post-tape','Tape it down (chevron)',{done:n.nd[I.who].taped,type:'post'});A('post-flush','Flush with saline, check flow, clamp',{done:n.nd[I.who].flushed,type:'post'});
    A('post-next',I.who==='art'?'Done: on to the venous needle':'Done: time to hook up',{go:1})}
   break}
@@ -300,6 +309,7 @@ function apply(S,a){
     if(n.bruise.length)bits.push(`a bruise at ${D(n.bruise[0])} in`);
     if(n.aneur>=0)bits.push(`a soft bulge at ${D(n.aneur)} in`);
     if(bits.length)msg=n.prob==='ok'?`No redness, swelling or oozing. You can see ${bits.join(', ')}.`:msg+` You can also see ${bits.join(', ')}.`}
+   if(t==='look'&&n.prob==='ok'&&n.holes)msg=`No redness, swelling or oozing. Two small, dry buttonhole scabs sit at ${D(n.holes.art)} and ${D(n.holes.ven)} in.`;
    if(t==='look'&&n.prob==='nothrill'&&(n.prev.length||n.bruise.length))msg=`No redness, swelling or oozing. Last session's holes are scabbing over.`;
    info(S,msg);return}
   const miss=['look','listen','feel'].filter(t=>!n.chk[t]);
@@ -321,7 +331,9 @@ function apply(S,a){
   }
   return}
  case 'prep':{const P=n.p,bh=c.method==='bh';
-  if(id.startsWith('prep-')){const k=id.slice(5);P.seq.push(k);
+  if(id.startsWith('prep-')){const k=id.slice(5);
+   if({wash:P.washed,clean:P.clean,dry:P.dried,tq:P.tq,scab:P.scab,sharp:P.needle==='sharp',blunt:P.needle==='blunt'}[k])return info(S,`Already done. Pick something else.`);
+   P.seq.push(k);
    if(k==='wash'){if(P.clean){P.clean=0;P.dried=0;info(S,`Fresh hands, but washing over the disinfected sites undid them. Disinfect again.`)}else info(S,`Hands and arm washed with soap for a full minute.`);P.washed=1}
    else if(k==='clean'){P.clean=1;P.cleanN++;P.dried=0;info(S,`Sites disinfected: up-and-down strokes, then side-to-side.`)}
    else if(k==='dry'){if(!P.clean)info(S,`Nothing to dry yet.`);else{P.dried=1;info(S,`You leave the antiseptic alone until it has air-dried.`)}}
@@ -379,7 +391,7 @@ function apply(S,a){
    if(bh&&Math.abs(A-25)>8){I.tries++;nt('K7',false,`At ${A}° the blunt needle bumps tissue instead of sliding into the track. Match the track's angle. Never force it.`,{h:-3});return tries(S)}
    I.stage='flash';info(S,`Going in at ${A}°...`);return}
   if(id.startsWith('adv-')){const o=id.slice(4),A=I.angle||25;
-   if(o==='ontime'){nd.in=1;I.stage='post';
+   if(o==='ontime'){nd.in=1;I.stage='post';S.hits=(S.hits||0)+1;
     if(A>=18&&A<=35)nt('K6',true,`In at ${A}°, flattened on the flashback, advanced smoothly.`,{s:20});
     else nt('K6',true,`It worked at ${A}°, but around 25° gives the widest margin.`,{s:8});return}
    I.tries++;I.stage='angle';
@@ -397,7 +409,9 @@ function apply(S,a){
    if(I.who==='art'){Object.assign(I,{who:'ven',stage:'bevel',bevel:null,angle:null,tries:0});if(S.fb.k==='info'||S.fb.k==='good')info(S,`Arterial needle is in. Now the venous needle.`)}else goPhase(S,'connect');return}
   return}
  case 'connect':{const C=n.con;
-  if(id.startsWith('con-')){const k=id.slice(4);C.seq.push(k);
+  if(id.startsWith('con-')){const k=id.slice(4);
+   if(k==='tq'?!n.p.tq:k==='clamp'?C.clamped:k==='tape'?C.lt:(k.startsWith('red')?C.red===k.slice(4):C.blue===k.slice(5)))return info(S,`Already done. Pick something else.`);
+   C.seq.push(k);
    if(k==='tq'){n.p.tq=0;info(S,`Tourniquet off.`)}
    else if(k==='clamp'){C.clamped=1;info(S,`Both needle clamps closed.`)}
    else if(k==='tape'){C.lt=1;info(S,`Bloodlines taped in a loop, so a tug won't reach the needles.`)}
@@ -426,9 +440,13 @@ function apply(S,a){
    return}
   if(W.ev&&id.startsWith('ev-')){const e=W.ev,good=id==='ev-a';W.done.push(e);W.ev=null;
    if(e==='blanket'){if(good)note(S,'K8',true,`Warm, and the access stays where you can see it.`,{s:10});else{W.covered=1;note(S,'K8',false,`Arm hidden. A slipped venous needle often doesn't trip the pressure alarm, so your eyes are the real alarm.`,{s:-15,w:3})}}
-   if(e==='alarm'){if(good)note(S,'K8',true,`You find the venous line kinked under your elbow. Straightened, and pressure is back to normal.`,{s:20});else note(S,'K8',false,`Reset without looking. The real cause: the venous needle had shifted and blood leaked into your arm (infiltration).`,{h:-12,w:3})}
+   if(e==='alarm'){const kink=W.cause!=='needle';
+    if(good)note(S,'K8',true,kink?`You find the venous line kinked under your elbow. Straightened, and pressure is back to normal.`:`You find the venous needle has slipped and the site is starting to puff up. You stop the pump and call your nurse before it gets worse.`,{s:20});
+    else if(kink)note(S,'K8',false,`Reset without looking. It happened to be a kinked line this time, but you couldn't know that. Look first, every time.`,{s:-15,w:2});
+    else note(S,'K8',false,`Reset without looking. The real cause: the venous needle had shifted and blood leaked into your arm (infiltration).`,{h:-12,w:3})}
    if(e==='tape'){if(good)note(S,'K8',true,`Fresh tape. Needle secure.`,{s:15});else{note(S,'K8',false,`Tape on top of curling tape only holds as well as the layer under it. Fresh tape is what holds.`,{s:-10,w:2});if(!W.q.includes('vnd'))W.q.push('vnd')}}
-   if(e==='hand'){if(good)note(S,'K11',true,`The nurse talks you through it and adjusts tonight's plan. Hand symptoms are worth a call every time.`,{s:15});else note(S,'K11',false,`Warming it hides the warning. Cold, tingly, pale fingers can mean the fistula is stealing blood from your hand.`,{h:-10,w:3})}
+   if(e==='hand'){if(good)note(S,'K11',true,`The nurse talks you through it and adjusts tonight's plan. Hand symptoms are worth a call every time.`,{s:15});else{note(S,'K11',false,`Warming it hides the warning. Cold, tingly, pale fingers can mean the fistula is stealing blood from your hand.`,{s:-20,w:3});W.q.unshift('hand2')}}
+   if(e==='hand2'){if(good)note(S,'K11',true,`Better late than never. Your unit wants to hear about this tonight, not tomorrow.`,{s:5});else note(S,'K11',false,`By morning your fingers ache and your grip is weak. Hand problems from a fistula can do lasting damage if they wait.`,{s:-30,w:3})}
    return}
   return}
  case 'dis':{const Q=n.dis;
@@ -450,11 +468,11 @@ function apply(S,a){
    if(!Q.thrill)note(S,'K10',false,`You skipped the thrill check. Tight pressure or low blood pressure after treatment can let a fistula clot overnight.`,{s:-20});
    return endNight(S)}
   return}
- case 'hold':{const Q=n.dis,two=Q.hold==='both'?' (both sites)':'';
-  if(id==='hold-good')note(S,'K10',true,`Gentle two-finger pressure for the full 10 minutes, no peeking${two}. Bleeding stopped and the buzz stayed.`,{s:25});
-  else if(id==='hold-bleed')note(S,'K10',false,`Too light: blood kept seeping around the gauze${two}.`,{b:10});
-  else if(id==='hold-squeeze')note(S,'K10',false,`Too hard: the buzz vanished under your fingers. Pressing a fistula flat can make it clot.`,{h:-10});
-  else if(id==='hold-peek')note(S,'K10',false,`You peeked. Lifting the gauze breaks the fresh clot and the clock starts over.`,{b:6});
+ case 'hold':{const Q=n.dis,two='',pr=Q.hold==='both'?'Both sites: ':Q.hold==='art'?'Arterial: ':'Venous: ',nt=(k,ok,t,e)=>note(S,k,ok,pr+t,e);
+  if(id==='hold-good')nt('K10',true,`Gentle two-finger pressure for the full 10 minutes, no peeking${two}. Bleeding stopped and the buzz stayed.`,{s:25});
+  else if(id==='hold-bleed')nt('K10',false,`Too light: blood kept seeping around the gauze${two}.`,{b:10});
+  else if(id==='hold-squeeze')nt('K10',false,`Too hard: the buzz vanished under your fingers. Pressing a fistula flat can make it clot.`,{h:-10});
+  else if(id==='hold-peek')nt('K10',false,`You peeked. Lifting the gauze breaks the fresh clot and the clock starts over.`,{b:6});
   else return;
   Q.hold=null;goPhase(S,'dis');return}
  case 'debrief':
@@ -472,7 +490,7 @@ function tickWatch(S){const n=S.n,W=n.w;
   if(e==='vnd'){W.vnd={pump:1,press:0,clamp:0};W.ord=shuf(S,Object.keys(VND));
    S.fb={k:'bad',t:`Warm and wet at your elbow. The venous needle has slipped out, and the pump is still running!`};
    if(W.covered){S.blood=cl(S.blood+15);S.fb.t+=` Under the blanket you didn't notice right away. The sheet is soaked.`}}
-  else{W.ev=e;W.ord=shuf(S,['ev-a','ev-b']);S.fb={k:'info',t:EV[e].p}}
+  else{W.ev=e;if(e==='alarm')W.cause=rnd(S)<.5?'kink':'needle';W.ord=shuf(S,['ev-a','ev-b']);S.fb={k:'info',t:EV[e].p}}
   return}
  if(!W.q.length&&W.tick>=W.total){info(S,`Treatment time is up. The machine is ready for rinse-back.`);goPhase(S,'dis')}
  else info(S,W.covered?`All quiet, as far as you can tell. The arm is under the blanket.`:['The pump hums along.','All quiet. Lines in view.','You doze a little.','Numbers look steady.'][W.tick%4]);
@@ -507,12 +525,12 @@ window.__GA__={version:1,
  step,progress:()=>S.st==='won'?1:Math.min(1,(S.night+(PHI[S.n.ph]||0)/9)/NIGHTS.length),
  snapshot:()=>clone(S),restore(s){S=clone(s);listeners.forEach(f=>f('restore'))},
  actionTags(a){const id=typeof a==='string'?a:a.id;const T=clone(S),k=T.n.notes.length;apply(T,{id});return(T.n.notes||[]).slice(k).map(x=>x.k+':'+(x.ok?'follow':'violate'))},
- phase:()=>S.n.ph,knowledge:KN,gameVersion:'1.1'};
+ phase:()=>S.n.ph,knowledge:KN,gameVersion:'1.2'};
 
 /* ============ View ============ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let nightSnap=null,snapKey='',started=false,paused=false,snd=true,ac=null,sceneKey='',ctl=null,lastFb=null;
+let lastHit=null,lastClick=null,prevStats=null,nightSnap=null,snapKey='',started=false,paused=false,snd=true,ac=null,sceneKey='',ctl=null,lastFb=null;
 
 /* sound */
 function tone(f,d,type,v,at){if(!snd||!ac)return;try{const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -601,8 +619,8 @@ function insSVG(){
  s+=`<text class="lb" x="408" y="${yT+h/2+4}" text-anchor="end" fill="#fff">fistula vein${n.p.tq?'':' (flat, no tourniquet)'}</text><text class="lb" x="408" y="66" text-anchor="end" fill="#a9c4bf">skin</text>`;
  if(I.infil.includes(I.who))s+=`<ellipse cx="250" cy="${yT+h+22}" rx="60" ry="20" fill="#5b4a9a" opacity=".5"/>`;
  if(bh){const r=25*Math.PI/180;s+=`<line x1="130" y1="76" x2="${130+150*Math.cos(r)}" y2="${76+150*Math.sin(r)}" stroke="#b07a58" stroke-width="7" stroke-dasharray="6 5"/><text class="lb" x="150" y="100" fill="#6b3f22">buttonhole track</text>`}
- if(S.night===0&&!bh){const R=110,p=a=>[130-R*Math.cos(a*Math.PI/180),76-R*Math.sin(a*Math.PI/180)],A=p(18),B=p(35);s+=`<path d="M130 76 L${A[0]} ${A[1]} A${R} ${R} 0 0 1 ${B[0]} ${B[1]}Z" fill="var(--lamp)" opacity=".16"/><text class="lb" x="${A[0]-8}" y="${A[1]+18}" fill="var(--lamp)">aim zone</text>`}
- s+=`<path id="arc" d="" stroke="var(--lamp)" stroke-width="2" fill="none"/><text id="angT" x="60" y="40" font-family="Fredoka" font-size="26" fill="var(--lamp)"></text>`;
+ if(!S.hits&&!bh){const R=110,p=a=>[130-R*Math.cos(a*Math.PI/180),76-R*Math.sin(a*Math.PI/180)],A=p(18),B=p(35);s+=`<path d="M130 76 L${A[0]} ${A[1]} A${R} ${R} 0 0 1 ${B[0]} ${B[1]}Z" fill="var(--lamp)" opacity=".16"/><text class="lb" x="${A[0]-8}" y="${A[1]+18}" fill="var(--lamp)">aim zone</text>`}
+ s+=`<path id="arc" d="" stroke="var(--lamp)" stroke-width="2" fill="none"/><text id="angT" x="250" y="44" font-family="Fredoka" font-size="26" fill="var(--lamp)"></text>`;
  s+=`<g id="ndl"><line x1="-175" y1="0" x2="0" y2="0" stroke="#dfe6e8" stroke-width="4"/><path d="M0 0 L-14 -4 L-14 0Z" fill="#fff"/><rect x="-215" y="-9" width="42" height="18" rx="4" fill="#f3f6f7" stroke="#9fb0b5"/><rect id="hub" x="-211" y="-5" width="34" height="10" rx="3" fill="#f3f6f7"/><path d="M-200 -9 L-188 -30 L-178 -9Z M-200 9 L-188 30 L-178 9Z" fill="${col}"/>${n.nd[I.who].taped?`<rect x="-206" y="-24" width="18" height="48" fill="#f4f1ea" opacity=".9"/>`:''}</g>`;
  return s+`</svg>`;
 }
@@ -632,9 +650,9 @@ function startFlash(){stopCtl();const a=S.n.ins.angle||25,h=S.n.p.tq?44:28,yT=13
  const loop=now=>{if(ctl!==c)return;const dt=Math.min(.05,(now-c.last)/1000);c.last=now;if(!paused)c.d+=115*dt;const ty=76+c.d*Math.sin(r);c.tipY=ty;c.yT=yT;
   setNeedle(a,c.d,ty>=yT,null,null);const ar=document.getElementById('arc');if(ar)ar.setAttribute('d','');document.getElementById('angT')&&(document.getElementById('angT').textContent=ty>=yT?'Flashback!':'');
   if(!c.done&&ty>yT+h+3){c.done=true;sBad();step('adv-late');return}
-  if(!c.done&&c.d>=240){c.done=true;sBad();step('adv-miss');return}
+  if(!c.done&&c.d>=240){c.done=true;sBad();if(step(ty>=yT?'adv-late':'adv-miss'))return;c.done=false}
   c.raf=requestAnimationFrame(loop)};c.raf=requestAnimationFrame(loop)}
-function pressAdv(){if(!ctl||ctl.k!=='flash'||ctl.done)return;ctl.done=true;step(ctl.tipY>=ctl.yT?'adv-ontime':'adv-early')}
+function pressAdv(){if(!ctl||ctl.k!=='flash'||ctl.done)return;ctl.done=true;if(!step(ctl.tipY>=ctl.yT?'adv-ontime':'adv-early'))ctl.done=false}
 function startHold(){stopCtl();const c={k:'hold',p:0,t:0,low:0,high:0,down:false,last:performance.now(),done:false};ctl=c;const T=12;
  const loop=now=>{if(ctl!==c)return;const dt=Math.min(.05,(now-c.last)/1000);c.last=now;
   if(!paused&&(c.started||c.down)){c.started=1;c.p=Math.max(0,Math.min(100,c.p+(c.down?62:-48)*dt));c.t+=dt;if(c.t>1.2&&c.p<30)c.low+=dt;if(c.p>75)c.high+=dt}
@@ -673,6 +691,7 @@ function heads(){const n=S.n,I=n.ins,c=NIGHTS[Math.min(S.night,NIGHTS.length-1)]
 
 function cardBtn(a,extra){const cls=['card'];if(a.done)cls.push('done');if(a.go)cls.push('go');if(extra)cls.push(extra);
  const lead=a.done?`<span class="n">${a.done===true||a.done===1?'✓':a.done}</span>`:'';
+ if(lastHit&&lastHit.id===a.id&&performance.now()-lastHit.t<400)cls.push(lastHit.k==='bad'?'hitb':'hitg');
  return `<button class="${cls.join(' ')}" data-ga-action="${a.id}">${lead}<span>${esc(a.label)}</span></button>`}
 
 function renderCards(){const n=S.n,L=acts(S).filter(a=>!a.idle),el=$('cards');let h='';
@@ -718,7 +737,7 @@ function render(){
   else{stopCtl();$('scene').innerHTML=armSVG()}
  }
  const[h,sub]=heads();$('ph').textContent=h;$('sub').textContent=sub;$('rx').innerHTML=rxBox();
- const fb=S.fb;$('coach').className='coach '+(fb?fb.k:'');$('coach').innerHTML=NURSE+`<p><b>Nurse Nia</b>${esc(fb?fb.t:'')}</p>`;
+ const fb=S.fb;$('coach').className='coach '+(fb?fb.k:'');$('coach').innerHTML=NURSE+`<p><b>Nurse Nia${fb&&fb.k==='bad'?'<span class="tag">✗ Mistake</span>':fb&&fb.k==='good'?'<span class="tag">✓ Nice</span>':''}</b>${esc(fb?fb.t:'')}</p>`;
  renderCards();
  $('log').innerHTML=n.notes.slice().reverse().map(x=>`<div class="${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${esc(x.t)}</div>`).join('');
  // overlays
@@ -732,13 +751,13 @@ function hist(){try{return JSON.parse(localStorage.getItem('steadyHands.results'
 function saveHist(r){try{const h=hist();h.unshift(r);localStorage.setItem('steadyHands.results',JSON.stringify(h.slice(0,5)))}catch(e){}}
 function stars(k){return `<div class="stars" aria-label="${k} of 3 stars">${[0,1,2].map(i=>i<k?'★':'<span class="off">★</span>').join('')}</div>`}
 function showReady(){const h=hist();
- ov('ready',`<h2>Steady Hands <span style="font-size:.45em;color:var(--lamp)">v1.1</span></h2><p style="margin:0;font-size:18px">Five nights of home hemodialysis on an upper-arm fistula. You connect, you watch, you disconnect. Every choice has a consequence for your fistula, your infection risk and your blood.</p>
+ ov('ready',`<h2>Steady Hands <span style="font-size:.45em;color:var(--lamp)">v1.2</span></h2><p style="margin:0;font-size:18px">Five nights of home hemodialysis on an upper-arm fistula. You connect, you watch, you disconnect. Every choice has a consequence for your fistula, your infection risk and your blood.</p>
  <ul><li><b>Goal:</b> get through all five nights with your fistula working.</li><li><b>You lose</b> if fistula health hits 0, infection risk hits 100, or blood loss hits 100. Blood loss resets each night and infection risk halves; fistula damage stays. You can retry a night you lose.</li><li>Nobody tells you the next step. Nurse Nia debriefs you after each night, and every lesson unlocks a sourced card in the field guide.</li><li>Timing games use tap, click or Space.</li></ul>
- <div class="warn">A practice game, not a training course. Your home dialysis nurse's teaching, your prescription and your machine's manual come first. Units differ on details like needle spacing and which needle comes out first.</div>
+ <div class="warn">Practice only. Your own unit's training and your prescription come first.</div>
  ${h.length?`<div class="hist"><b>Your last runs:</b>${h.map(r=>`<span>${r.won?'Won':'Lost'} · ${r.stars}★ · ${r.score} pts</span>`).join('')}</div>`:''}
  <button class="go" id="startBtn">Start night 1</button>`)}
 function showDebrief(){const n=S.n;if($('ov').dataset.k==='debrief'+S.night)return;
- const ks=[...new Set(n.notes.map(x=>x.k))];
+ const ks=[...new Set(n.notes.filter(x=>!x.ok).map(x=>x.k))];
  const line=n.fail?`Night ended: ${n.fail}.`:n.stars===3?`Textbook. Your fistula thanks you.`:n.stars===2?`Solid night, with a lesson or two.`:n.notes.some(x=>x.w>=3)?`One serious slip caps tonight at one star. Read it, then go again tomorrow.`:`Rough one. Read these, then go again tomorrow.`;
  ov('debrief'+S.night,`<h2>Night ${S.night+1} debrief</h2>${stars(n.stars)}<p style="margin:0">${esc(line)}</p>
  <div style="display:grid;gap:8px">${notesHtml(n.notes)}</div>
@@ -746,7 +765,10 @@ function showDebrief(){const n=S.n;if($('ov').dataset.k==='debrief'+S.night)retu
  <button class="go" data-ga-action="next">${S.night<NIGHTS.length-1?'Next night':'See your results'}</button>`);
  if(n.stars===3)confetti();
 }
-function notesHtml(L){return L.map(x=>`<div class="note ${x.ok?'ok':'no'}"><i>${x.ok?'✓':'✗'}</i><span>${x.w>=3?'<b style="color:var(--bad)">Serious. </b>':''}${esc(x.t)}</span></div>`).join('')}
+function noteRow(x){return `<div class="note ${x.ok?'ok':'no'}"><i>${x.ok?'✓':'✗'}</i><span>${x.w>=3?'<b style="color:var(--bad)">Serious. </b>':''}${esc(x.t)}</span></div>`}
+function notesHtml(L){const bad=L.filter(x=>!x.ok),good=L.filter(x=>x.ok);
+ return (bad.length?`<h3 style="color:var(--bad)">${bad.length===1?'1 thing to fix':bad.length+' things to fix'}</h3>`+bad.map(noteRow).join(''):`<h3 style="color:var(--good)">No mistakes tonight</h3>`)+(good.length?`<details><summary style="cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center">${good.length} things done right</summary><div style="display:grid;gap:8px">${good.map(noteRow).join('')}</div></details>`:'')}
+function notesAll(L){return L.map(x=>`<div class="note ${x.ok?'ok':'no'}"><i>${x.ok?'✓':'✗'}</i><span>${x.w>=3?'<b style="color:var(--bad)">Serious. </b>':''}${esc(x.t)}</span></div>`).join('')}
 function kcard(k){const K=KN[k];return `<div class="kc"><h3>${esc(K.t)}</h3><p>${esc(K.x)}</p><p style="color:var(--mut);font-size:14px">Common slip: ${esc(K.m)}</p><small>Sources: ${K.s.map(s=>`<a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a>`).join(' · ')}</small></div>`}
 function showGuide(){ov('guide',`<h2>Field guide</h2><p style="margin:0;color:var(--mut)">Cards unlock as you meet each rule in play. ${S.guide.length} of ${KEYS.length} found.</p>
  ${KEYS.map(k=>S.guide.includes(k)?kcard(k):`<div class="kc lock"><h3>Locked card</h3><p>Keep playing to find this rule.</p></div>`).join('')}<button class="go" id="closeGuide">Back to the game</button>`)}
@@ -756,12 +778,16 @@ function showEnd(){if(ended)return;ended=true;stopCtl();
  saveHist({won,stars:tot,score:S.score});
  const rank=!won?'Back to training':tot>=13?'Home dialysis pro':tot>=9?'Steady hands':'Still learning';
  ov('end',`<h2>${won?'Week complete':'Session over'}</h2><p style="margin:0;font-size:20px" class="dsp">${rank}</p>
- ${won?'':`<div class="warn">${esc(S.why)}</div><h3>What happened tonight</h3><div style="display:grid;gap:8px">${notesHtml(S.n.notes)}</div><div style="display:grid;gap:10px">${[...new Set(S.n.notes.filter(x=>!x.ok).map(x=>x.k))].map(kcard).join('')}</div>`}
- <div class="hist">${S.results.map(r=>`<span>Night ${r.night}: ${r.stars}★</span>`).join('')}<span>Total ${tot}/15★</span><span>${S.score} pts</span></div>
- <p style="margin:0">Field guide: ${S.guide.length} of ${KEYS.length} cards found. Each run changes your sites, prescriptions and what the arm check finds.</p>
- <div style="display:flex;gap:10px;flex-wrap:wrap">${!won&&nightSnap?`<button class="go" id="retryBtn">Retry night ${S.night+1}</button>`:''}<button class="${won?'go':'sec'}" id="againBtn">${won?'Play again':'Start over'}</button><button class="sec" id="endGuide">Open field guide</button></div>`);
+ ${won?'':`<div class="warn">${esc(S.why)}</div>`}
+ <div style="display:flex;gap:10px;flex-wrap:wrap">${!won&&nightSnap?`<button class="go" id="retryBtn">Retry night ${S.night+1}</button>`:''}<button class="${won?'go':'sec'}" id="againBtn">${won?'Play again':'Start over'}</button><button class="sec" id="endGuide">Open field guide</button></div>
+ ${won?'':`<div style="display:grid;gap:8px">${notesHtml(S.n.notes)}</div><div style="display:grid;gap:10px">${[...new Set(S.n.notes.filter(x=>!x.ok).map(x=>x.k))].map(kcard).join('')}</div>`}
+ <div class="hist">${S.results.map(r=>`<span>Night ${r.night}: ${r.stars}★${r.retry?' on retry':''}</span>`).join('')}<span>Total ${tot}/15★</span><span>${S.score} pts</span></div>
+ ${weakLine()}
+ <p style="margin:0">Field guide: ${S.guide.length} of ${KEYS.length} cards found.${KEYS.filter(k=>!S.guide.includes(k)).length?` Not found this run: ${KEYS.filter(k=>!S.guide.includes(k)).map(k=>esc(KN[k].t)).join('; ')}.`:''} Each run changes your sites, prescriptions and what the arm check finds.</p>`);
  if(won&&tot>=12)confetti();
 }
+function weakLine(){const w=S.weak||{},top=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,3);
+ return top.length?`<p style="margin:0"><b>Weak spots:</b> ${top.map(k=>`${esc(KN[k].t)} (${w[k]} slip${w[k]>1?'s':''})`).join('; ')}.</p>`:`<p style="margin:0"><b>No weak spots.</b> Clean run.</p>`}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#ff6f59','#ffd58a','#5fd49a','#3b82f6','#e5484d'];
  for(let i=0;i<40;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
 
@@ -771,14 +797,15 @@ function ctlAct(k){if(k==='angle'&&ctl&&ctl.k==='angle')step('angle-'+Math.round
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#startBtn')){audio();started=true;hideOv();render();return}
- if(t.closest('#retryBtn')){ended=false;sceneKey='';stopCtl();window.__GA__.restore(nightSnap);hideOv();return}
+ if(t.closest('#retryBtn')){const weak=clone(S.weak||{}),rn=clone(S.retryN||{}),ni=S.night;for(const x of S.n.notes)if(!x.ok)weak[x.k]=(weak[x.k]||0)+1;rn[ni]=(rn[ni]||0)+1;const g=S.guide.slice();
+  ended=false;sceneKey='';stopCtl();window.__GA__.restore(nightSnap);S.weak=weak;S.retryN=rn;S.guide=[...new Set(S.guide.concat(g))];hideOv();render();return}
  if(t.closest('#againBtn')){ended=false;sceneKey='';window.__GA__.reset((Date.now()>>>0)%1e9);hideOv();return}
  if(t.closest('#closeGuide')){hideOv();if(!started)showReady();else render();return}
  if(t.closest('#endGuide')){ended=false;showGuide();$('box').querySelector('#closeGuide').id='backEnd';return}
  if(t.closest('#backEnd')){showEnd();return}
  const el=t.closest('[data-ga-action],[data-ctl]');if(!el||paused||!started)return;audio();
  if(el.dataset.ctl)return ctlAct(el.dataset.ctl);
- const id=el.dataset.gaAction;if(id==='next')hideOv();step(id);
+ const id=el.dataset.gaAction;lastClick={r:el.getBoundingClientRect(),t:performance.now(),id};if(id==='next')hideOv();step(id);
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('ov').dataset.k==='guide'){hideOv();started?render():showReady();return}
@@ -801,16 +828,26 @@ setInterval(()=>{if(!started||paused||S.st!=='playing')return;const n=S.n;
   if(!W.ev){acc+=250;if(acc>=(W.vnd?1000:1500)){acc=0;step('wait')}}}
 },250);
 
+function stats(){return{s:S.score,h:S.health,i:S.inf,b:S.blood,n:S.n.notes.length,night:S.night}}
+function toast(id){const p=prevStats,q=stats();prevStats=q;if(!p||p.night!==q.night||id==='wait'||id==='reset'||id==='restore')return;
+ const L=S.n.notes.slice(p.n);if(!L.length)return;const bad=L.some(x=>!x.ok),parts=[];
+ if(q.s!==p.s)parts.push(`${q.s>p.s?'+':'−'}${Math.abs(q.s-p.s)} pts`);if(q.h!==p.h)parts.push(`${q.h>p.h?'+':'−'}${Math.abs(q.h-p.h)} fistula`);
+ if(q.i!==p.i)parts.push(`+${q.i-p.i} infection`);if(q.b!==p.b)parts.push(`+${q.b-p.b} blood loss`);
+ const d=document.createElement('div');d.className='toast '+(bad?'bad':'good');d.textContent=(bad?'✗ Mistake  ':'✓ ')+parts.join(' · ');
+ const el=lastClick&&performance.now()-lastClick.t<500&&lastClick.id===id?document.querySelector(`#cards [data-ga-action="${id}"]`):null,r=(el||$('coach')).getBoundingClientRect();
+ if(el){el.classList.remove('hitb','hitg');void el.offsetWidth;el.classList.add(bad?'hitb':'hitg')}
+ d.style.left=Math.max(8,Math.min(innerWidth-260,r.left))+'px';d.style.top=(el?Math.max(8,r.top-40):r.top+8)+'px';if(!el)d.style.left=Math.max(8,r.right-260)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1700);
+}
 listeners.push(id=>{
  if(id!=='wait'&&S.fb&&S.fb!==lastFb){if(S.fb.k==='good')sGood();else if(S.fb.k==='bad')sBad()}
  if(id==='wait'&&S.fb&&S.fb!==lastFb&&S.fb.k==='bad')sBad();
  lastFb=S.fb;
  takeSnap();
  if(id==='reset'||id==='restore'){ended=false;sceneKey='';if(started)hideOv()}
- render();
+ render();toast(id);
 });
 function takeSnap(){if(S.st==='playing'&&S.n.ph==='check'&&!S.n.notes.length){const k=S.seed+'-'+S.night;if(k!==snapKey){snapKey=k;nightSnap=clone(S)}}}
-takeSnap();render();showReady();
+takeSnap();prevStats=stats();render();showReady();
 window.__GA_READY__=true;
 }
 </script>
