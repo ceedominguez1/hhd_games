@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fistula Pro: home dialysis trainer</title>
+<meta name="claude:search" content="An educational game for learning about an upper-arm AV fistula used for home hemodialysis. Players tap parts of an illustrated arm, place arterial and venous needles following site-rotation rules, put connection and disconnection steps in order, and sort safety scenarios into carry on, fix it, or get help. Scores, streaks and badges make it a quiz-style training game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1324);--ink:light-dark(#14213d,#eef1fb);--mut:light-dark(#545e73,#aab2c9);--band:light-dark(#1f45b5,#1b3796);--red:#d62839;--vein:#2f5fd0;--skin:light-dark(#f2c9a6,#c79874);--skin2:light-dark(#e3ae86,#a97a58);--card:light-dark(#fbf5ef,#181d33);--line:light-dark(#ead9c8,#2b3352);--ok:light-dark(#0b7d6e,#3cc7b2);--hi:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:900}
+header p{margin:4px 0 0;opacity:.88;max-width:60ch}
+.hud{display:flex;gap:10px}
+.hud div{background:rgba(255,255,255,.12);border-radius:14px;padding:6px 14px;text-align:center}
+.hud b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.hud span{font-size:13px;opacity:.85}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:0}
+nav button{flex:none;border:0;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font-weight:800}
+nav button.on{background:var(--bg);color:var(--ink)}
+nav button.done::after{content:" ✓";color:var(--hi)}
+nav button.on.done::after{color:var(--ok)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Fistula Pro</h1>
+    <p>Train your eye and your routine for an upper-arm fistula: know the anatomy, place the needles, connect, disconnect, and spot the red flags.</p>
+   </div>
+   <div class="hud" aria-live="polite">
+    <div><b id="sc">0</b><span>points</span></div>
+    <div><b id="st">0</b><span>streak</span></div>
+    <div><b id="bs">0</b><span>best</span></div>
+   </div>
+  </div>
+  <nav id="nav"></nav>
+ </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px}
+#arm{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+#arm.tap{cursor:crosshair}
+#arm .lbl{font:800 15px Nunito,sans-serif;fill:var(--ink);transition:opacity .3s}
+#arm .lbl.r{fill:var(--red)}#arm .lbl.v{fill:var(--vein)}#arm .lbl.p{fill:#7b3fa0}
+#arm.hide .lbl.q{opacity:0}
+#arm.hide .lbl.q.show{opacity:1}
+#flow{stroke-dasharray:6 22;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-28}}
+.x{animation:pop .9s ease forwards}
+@keyframes pop{0%{opacity:1;transform:scale(.6)}30%{transform:scale(1.15)}100%{opacity:0}}
+</style>
+<main>
+<div class="fig">
+<svg id="arm" viewBox="0 0 900 340" role="img" aria-label="Illustration of an upper arm with a fistula: brachial artery joined to the cephalic vein near the elbow, with blood flowing up toward the shoulder">
+ <defs>
+  <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--skin)"/><stop offset="1" stop-color="var(--skin2)"/></linearGradient>
+ </defs>
+ <path d="M70 175 Q52 260 64 340 L188 340 Q182 290 196 250 Z" fill="url(#sk)"/>
+ <path d="M120 88 C400 70 700 58 860 66 Q905 70 902 175 Q900 282 860 284 C700 284 400 274 120 254 Q58 236 64 170 Q70 98 120 88 Z" fill="url(#sk)"/>
+ <path d="M120 88 C400 70 700 58 860 66" fill="none" stroke="var(--skin2)" stroke-width="2" opacity=".6"/>
+ <path id="artery" d="M890 236 C640 240 330 232 140 212 Q108 228 104 340" fill="none" stroke="var(--red)" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+ <path id="vein" fill="none" stroke="var(--vein)" stroke-width="20" stroke-linecap="round"/>
+ <path id="veinHi" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".28" transform="translate(0,-5)"/>
+ <path id="flow" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+ <circle cx="140" cy="210" r="13" fill="#7b3fa0" stroke="#fff" stroke-width="3"/>
+ <path id="artHit" data-part="artery" d="M890 236 C640 240 330 232 140 212 Q108 228 104 340" fill="none" stroke="transparent" stroke-width="30" pointer-events="stroke"/>
+ <path id="veinHit" data-part="vein" fill="none" stroke="transparent" stroke-width="40" pointer-events="stroke"/>
+ <circle data-part="anast" cx="140" cy="210" r="26" fill="transparent"/>
+ <text class="lbl p q" data-for="anast" x="158" y="250">Anastomosis</text>
+ <text class="lbl r q" data-for="artery" x="470" y="262">Brachial artery</text>
+ <text class="lbl v q" data-for="vein" x="430" y="97">Fistula vein (cephalic)</text>
+ <text class="lbl" x="22" y="56">Elbow</text>
+ <text class="lbl" x="690" y="40">Toward shoulder &amp; heart →</text>
+ <g id="ruler"><line x1="760" y1="312" x2="832" y2="312" stroke="var(--ink)" stroke-width="3"/><line x1="760" y1="305" x2="760" y2="319" stroke="var(--ink)" stroke-width="3"/><line x1="832" y1="305" x2="832" y2="319" stroke="var(--ink)" stroke-width="3"/><text class="lbl" x="742" y="335" style="font-size:13px">1 inch (game scale)</text></g>
+ <g id="marks"></g>
+</svg>
+</div>
+</main>
+
+<style>
+.panel{max-width:1240px;margin:0 auto;padding:0 16px 24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.box h2{font-size:clamp(24px,3.4vw,34px);font-weight:900}
+.box .meta{color:var(--mut);font-weight:700;font-size:14px;margin-bottom:6px}
+.q{font-size:18px;margin:10px 0 14px;max-width:70ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:52px;text-align:left;font-weight:700}
+.opt:hover{border-color:var(--vein)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.opt:disabled{cursor:default}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;display:none;max-width:80ch}
+.fb.ok,.fb.bad,.fb.info{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left:5px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--red) 12%,transparent);border-left:5px solid var(--red)}
+.fb.info{background:color-mix(in srgb,var(--vein) 12%,transparent);border-left:5px solid var(--vein)}
+.go{margin-top:16px;border:0;border-radius:14px;background:var(--band);color:#fff;font-weight:900;padding:12px 22px;min-height:48px;font-size:17px}
+.seq{margin:6px 0 16px;padding-left:1.6em;display:grid;gap:6px}
+.seq li{font-weight:800}
+.seq li small{display:block;font-weight:500;color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+.badge{border:2px solid var(--line);border-radius:16px;padding:12px}
+.badge b{display:block;font-size:18px}
+.badge.got{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 16%,var(--bg))}
+.badge:not(.got){opacity:.55}
+.note{color:var(--mut);font-size:14px;margin-top:16px;max-width:90ch}
+.big{font-size:clamp(44px,8vw,72px);font-weight:900;line-height:1;color:var(--band)}
+:root[data-theme=dark] .big{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#8fb0ff}}
+</style>
+<section class="panel">
+ <div class="box" id="panel" aria-live="polite"></div>
+ <p class="note">Practice tool only. Your dialysis team's training, numbers and protocol always come first. Heavy bleeding that won't stop with firm pressure: keep pressing and call 911.</p>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const svg=$('#arm'),marks=$('#marks'),P=$('#panel'),NS='http://www.w3.org/2000/svg';
+const AX=140,END=860,PX=72,MIN=1.5*PX;
+const vy=x=>120+85*Math.exp(-(x-AX)/60)+6*Math.sin(x/70);
+let d='';for(let x=AX;x<=END;x+=8)d+=(x==AX?'M':'L')+x+' '+vy(x).toFixed(1)+' ';
+['#vein','#veinHi','#veinHit','#flow'].forEach(s=>$(s).setAttribute('d',d));
+
+const LV=['Meet your fistula','Needle placement','Connect','Disconnect','Safe or not?'];
+const S={lvl:1,score:0,streak:0,miss:{},done:{}};
+let best=0;try{best=+localStorage.getItem('fistulaBest')||0}catch(e){}
+$('#bs').textContent=best;
+
+function hud(){
+ $('#sc').textContent=S.score;$('#st').textContent=S.streak;
+ if(S.score>best){best=S.score;$('#bs').textContent=best;try{localStorage.setItem('fistulaBest',best)}catch(e){}}
+ $('#nav').innerHTML=LV.map((n,i)=>`<button data-l="${i+1}" class="${S.lvl==i+1?'on':''} ${S.done[i+1]?'done':''}">${i+1}. ${n}</button>`).join('')+`<button data-l="6" class="${S.lvl==6?'on':''}">Results</button>`;
+}
+function award(ok){
+ if(ok){S.streak++;S.score+=100+Math.min(S.streak-1,5)*20}
+ else{S.streak=0;S.miss[S.lvl]=(S.miss[S.lvl]||0)+1}
+ hud();
+}
+function fb(html,cls){const f=$('#fb');f.className='fb '+cls;f.innerHTML=html}
+function el(tag,attrs,parent=marks){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+function txt(x,y,t,fill){const e=el('text',{x,y,class:'lbl',style:`fill:${fill};font-size:14px`});e.textContent=t;return e}
+function needle(x,kind){
+ const y=vy(x),c=kind=='a'?'var(--red)':'var(--vein)',g=el('g',{});
+ el('line',{x1:x-46,y1:y-40,x2:x,y2:y,stroke:'#9aa3b5','stroke-width':4,'stroke-linecap':'round'},g);
+ el('rect',{x:x-66,y:y-56,width:30,height:16,rx:5,fill:c,transform:`rotate(41 ${x-51} ${y-48})`},g);
+ el('circle',{cx:x,cy:y,r:5,fill:'#fff',stroke:c,'stroke-width':3},g);
+ const t=el('text',{x:x-60,y:y-62,class:'lbl',style:`fill:${c};font-size:14px`},g);t.textContent=kind=='a'?'Arterial':'Venous';
+}
+function cross(x,y){const g=el('g',{class:'x',style:`transform-origin:${x}px ${y}px`});el('path',{d:`M${x-10} ${y-10}L${x+10} ${y+10}M${x+10} ${y-10}L${x-10} ${y+10}`,stroke:'var(--red)','stroke-width':5,'stroke-linecap':'round'},g);setTimeout(()=>g.remove(),950)}
+function finish(){
+ S.done[S.lvl]=1;let bonus='';
+ if(!S.miss[S.lvl]){S.score+=200;bonus=' Flawless level: <b>+200 bonus</b>.'}
+ hud();
+ return `<p class="q" style="font-weight:800">Level complete!${bonus}</p><button class="go" id="next">${S.lvl<5?'Next level →':'See results →'}</button>`;
+}
+function bindNext(){const b=$('#next');if(b)b.onclick=()=>go(S.lvl+1)}
+
+/* ---------- Level 1 ---------- */
+const Q1=[
+ {tap:'anast',q:'Tap the <b>anastomosis</b>: the spot where the surgeon joined your artery to your vein.',why:'In an upper-arm fistula this join sits near the elbow. Fast artery blood rushes into the vein from here, which makes the vein grow strong enough to needle.'},
+ {tap:'artery',q:'Tap the <b>brachial artery</b>, the vessel feeding the fistula.',why:'The brachial artery runs along the inner upper arm. You never needle it: it supplies the high-pressure flow.'},
+ {tap:'vein',q:'Tap the <b>fistula vein</b>, the one you put needles into.',why:'The arterialized cephalic vein runs up the arm toward the shoulder. Both needles go into this vein.'},
+ {q:'Which way does blood flow in the fistula vein?',o:['Up the arm, toward the shoulder and heart','Down the arm, toward the hand','It changes with each heartbeat'],a:0,why:'Blood enters at the anastomosis and travels up toward the heart. That direction decides which needle goes where.'},
+ {q:'On your daily check, a healthy fistula should feel like…',o:['A steady buzz or purr (the thrill)','A hard, throbbing pulse with little buzz','Cool and still'],a:0,why:'A continuous buzz is normal, and you should hear a whoosh (the bruit). A strong pulse without buzz can mean a narrowing: tell your team. No buzz at all: call right away.'},
+ {q:'Which needle goes closer to the anastomosis?',o:['Arterial (red): pulls blood out to the machine','Venous (blue): returns cleaned blood','It doesn’t matter'],a:0,why:'The arterial needle sits upstream; the venous needle returns blood downstream, toward the heart. That way cleaned blood isn’t pulled straight back into the machine (recirculation).'}
+];
+let i1=0;
+function L1(){
+ const q=Q1[i1];svg.classList.toggle('tap',!!q.tap);
+ P.innerHTML=`<div class="meta">Level 1 · Question ${i1+1} of ${Q1.length}</div><h2>Meet your fistula</h2><p class="q">${q.q}</p>
+ ${q.o?`<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`:'<p class="meta">Tap directly on the arm picture above.</p>'}
+ <div id="fb" class="fb"></div><div id="after"></div>`;
+ if(q.o)P.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer1(+b.dataset.k,b));
+}
+let locked=false;
+function answer1(k,btn){
+ const q=Q1[i1];if(locked)return;
+ if(k===q.a||k===true){
+  locked=true;award(true);
+  if(btn)btn.classList.add('right');
+  P.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  if(q.tap)svg.querySelector(`.lbl[data-for="${q.tap}"]`).classList.add('show');
+  fb('<b>Correct.</b> '+q.why,'ok');
+  $('#after').innerHTML=i1<Q1.length-1?'<button class="go" id="n1">Next question →</button>':finish();
+  const n=$('#n1');if(n)n.onclick=()=>{i1++;locked=false;L1()};bindNext();
+ }else{
+  award(false);if(btn){btn.classList.add('wrong','shake');btn.disabled=true}
+  fb(q.tap?'Not quite. Look again: '+({anast:'it’s the purple join near the elbow.',artery:'the artery is red and runs along the lower, inner side.',vein:'the fistula vein is the thick blue vessel.'})[q.tap]:'Not quite. Try another answer.','bad');
+ }
+}
+
+/* ---------- Level 2 ---------- */
+const R2=[
+ {used:[],bulge:0,scab:0,intro:'Fresh arm, no old sites to avoid. Place the needles by the rules.'},
+ {used:[320,440],bulge:590,scab:715,intro:'Rope-ladder rotation: last session’s sites are marked. Avoid them, the bulge and the scab.'}
+];
+let r2=0,ph='a',ax=0;
+function drawHaz(){
+ const r=R2[r2];
+ r.used.forEach((x,k)=>{el('circle',{cx:x,cy:vy(x),r:9,fill:'none',stroke:'#fff','stroke-width':3,'stroke-dasharray':'4 3'});if(!k)txt(x-30,vy(x)+40,'used last time','var(--ink)')});
+ if(r.bulge){el('ellipse',{cx:r.bulge,cy:vy(r.bulge),rx:32,ry:20,fill:'var(--vein)',stroke:'var(--hi)','stroke-width':3});txt(r.bulge-48,vy(r.bulge)-28,'bulge: avoid','var(--ink)')}
+ if(r.scab){el('circle',{cx:r.scab,cy:vy(r.scab),r:7,fill:'#7a3b1d'});txt(r.scab-14,vy(r.scab)+36,'scab','var(--ink)')}
+}
+function L2(){
+ marks.innerHTML='';svg.classList.add('tap');ph='a';ax=0;drawHaz();
+ P.innerHTML=`<div class="meta">Level 2 · Round ${r2+1} of ${R2.length}</div><h2>Needle placement</h2>
+ <div class="cols"><div><p class="q" id="p2"></p><div id="fb" class="fb"></div><div id="after"></div></div>
+ <div><p style="font-weight:800;margin:10px 0 4px">Game rules (your team’s numbers may differ)</p><ul style="margin:0;padding-left:1.2em">
+ <li>Arterial needle at least 1.5 in from the anastomosis.</li><li>Venous needle further up the arm (downstream), at least 1.5 in past the arterial.</li><li>Rotate: skip last session’s sites, bulges and scabs.</li></ul></div></div>`;
+ prompt2();
+}
+function prompt2(){$('#p2').innerHTML=(ph=='a'?R2[r2].intro+'<br><br>Tap the vein to place the <b style="color:var(--red)">arterial (red)</b> needle.':'Now tap to place the <b style="color:var(--vein)">venous (blue)</b> needle.')}
+function bad2(x){const r=R2[r2];
+ if(r.used.some(u=>Math.abs(u-x)<24))return'That’s last session’s site. Rotating sites lets the skin heal and helps prevent bulges (aneurysms).';
+ if(r.bulge&&Math.abs(r.bulge-x)<40)return'Avoid needling a bulging area: the skin over it is thin and can bleed or rupture.';
+ if(r.scab&&Math.abs(r.scab-x)<22)return'Don’t needle through a scab: it can carry germs into the bloodstream.';
+ return'';
+}
+function place2(p){
+ const x=p.x;
+ if(x<AX-6||x>END+6||Math.abs(p.y-vy(x))>22){fb('Missed the vein. Tap right on the thick blue fistula vein.','info');return}
+ let why=bad2(x);
+ if(ph=='a'){
+  if(!why&&x-AX<MIN)why='Too close to the anastomosis. Flow there is turbulent and the vessel can be damaged; give it about 1.5 in.';
+  if(!why&&x>END-MIN)why='Too far up: leave room for the venous needle downstream.';
+ }else{
+  if(!why&&x<=ax)why='The venous needle goes <b>downstream</b> (toward the shoulder) of the arterial needle, so cleaned blood flows away toward the heart.';
+  else if(!why&&x-ax<MIN)why='Needles too close together. Cleaned blood would be pulled straight back into the machine (recirculation). Aim for about 1.5 in apart.';
+ }
+ if(why){award(false);cross(x,vy(x));fb(why,'bad');return}
+ award(true);needle(x,ph);
+ if(ph=='a'){ax=x;ph='v';fb('<b>Good spot.</b> Upstream, clear of the join, on fresh skin.','ok');prompt2()}
+ else{
+  svg.classList.remove('tap');ph='done';
+  fb('<b>Both needles placed.</b> '+(Math.round((x-ax)/PX*10)/10)+' in apart, venous downstream. Nice.','ok');
+  $('#p2').innerHTML='Round complete.';
+  if(r2<R2.length-1){$('#after').innerHTML='<button class="go" id="n2">Next round →</button>';$('#n2').onclick=()=>{r2++;L2()}}
+  else{$('#after').innerHTML=finish();bindNext()}
+ }
+}
+
+/* ---------- Levels 3 & 4 ---------- */
+const CON=[
+ {t:'Set up supplies and prime the machine and lines',w:'Everything is ready before any needle goes in, so the needles aren’t left waiting.'},
+ {t:'Wash your hands and your fistula arm',w:'Soap and water on the arm and hands cuts infection risk at the needle sites.'},
+ {t:'Look, listen, feel',w:'Check for redness or swelling, feel the thrill and listen for the bruit before needling.'},
+ {t:'Clean the skin with antiseptic and let it dry',w:'Antiseptic only works fully once it has dried. Use the product and method your team taught you.'},
+ {t:'Apply the tourniquet (if your team uses one)',w:'It makes the vein fuller and easier to needle.'},
+ {t:'Insert the arterial needle: bevel up, about 25°, watch for flashback',w:'Blood flowing into the tubing (flashback) tells you you’re in the vessel.'},
+ {t:'Tape and flush the arterial needle',w:'Secure taping helps prevent the needle slipping. Flushing checks that it runs smoothly.'},
+ {t:'Insert, tape and flush the venous needle, downstream',w:'The return needle sits further up the arm, toward the heart.'},
+ {t:'Release the tourniquet',w:'Never run treatment with the tourniquet on.'},
+ {t:'Connect lines: red to arterial, blue to venous; open clamps',w:'Matching colours avoids reversed lines, which cause recirculation.'},
+ {t:'Start the pump slowly, check pressures, then raise to prescribed speed',w:'Starting slow lets you catch a bad needle position or swelling early.'}
+];
+const DIS=[
+ {t:'Rinse back: return your blood with saline',w:'Returns the blood that’s still in the lines and filter.'},
+ {t:'Clamp the needle tubing and the blood lines',w:'Prevents blood or air moving when you disconnect.'},
+ {t:'Disconnect the lines from the needles',w:'Keep connections clean; cap per your training.'},
+ {t:'Loosen the tape, keeping the needle steady',w:'A wobbling needle can tear the vessel wall.'},
+ {t:'Slide the first needle out at the angle it went in, pressing only once it’s out',w:'Pressing down while the needle slides out can cut the vessel.'},
+ {t:'Drop the needle straight into the sharps container',w:'Never recap. Prevents needle-stick injuries.'},
+ {t:'Hold gentle, firm pressure with gauze, no peeking',w:'Enough to stop bleeding but still feel the buzz above the site. Lifting early restarts the bleed.'},
+ {t:'Remove the second needle the same way',w:'Same angle, same care, same pressure.'},
+ {t:'Bandage once bleeding stops, then check the thrill again',w:'Confirms blood is still flowing through the fistula.'}
+];
+let seq=[],pool=[],steps=[];
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function LO(){
+ steps=S.lvl==3?CON:DIS;seq=[];pool=shuffle(steps.map((_,k)=>k));
+ marks.innerHTML='';svg.classList.remove('tap');
+ if(S.lvl==4){needle(320,'a');needle(560,'v')}
+ drawO();
+}
+function drawO(){
+ const n=seq.length,done=n==steps.length;
+ P.innerHTML=`<div class="meta">Level ${S.lvl} · ${n} of ${steps.length} steps</div><h2>${S.lvl==3?'Connect: put the steps in order':'Disconnect: put the steps in order'}</h2>
+ <div class="bar"><i style="width:${n/steps.length*100}%"></i></div>
+ <div class="cols"><div><p class="q">${done?'All steps in order.':'Tap the step that comes <b>next</b>.'}</p>
+ <div class="opts" style="grid-template-columns:minmax(0,1fr)">${pool.map(k=>`<button class="opt" data-k="${k}">${steps[k].t}</button>`).join('')}</div>
+ <div id="fb" class="fb"></div><div id="after">${done?finish():''}</div></div>
+ <div><p style="font-weight:800;margin:10px 0 4px">Your routine</p><ol class="seq">${seq.map(k=>`<li>${steps[k].t}<small>${steps[k].w}</small></li>`).join('')}</ol></div></div>`;
+ P.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k,b));
+ bindNext();
+}
+function pick(k,b){
+ if(k===seq.length){award(true);seq.push(k);pool=pool.filter(x=>x!==k);drawO();if(seq.length<steps.length)fb('<b>Yes.</b> '+steps[k].w,'ok')}
+ else{award(false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake','wrong');setTimeout(()=>b.classList.remove('wrong'),700);fb('Not yet. Something else has to happen first. Hint: think about <i>'+steps[seq.length].t.split(/[:,(]/)[0].toLowerCase()+'</i>.','bad')}
+}
+
+/* ---------- Level 5 ---------- */
+const OPT5=['All good: carry on','Fix it now','Get help now'];
+const SC=[
+ {s:'Morning check: a steady buzz under your fingers and a whoosh through the stethoscope, same as always.',a:0,w:'That’s a healthy fistula. Check it like this every day.'},
+ {s:'You can’t feel any buzz and can’t hear a whoosh.',a:2,w:'A missing thrill can mean a clot. Don’t needle it. Call your dialysis team right away; fast treatment can save the access.'},
+ {s:'Right after the needle goes in, dark red blood flows into the needle tubing.',a:0,w:'That’s flashback: it shows the needle is in the vessel.'},
+ {s:'Ten minutes into treatment, the skin around a needle is puffing up and it hurts.',a:1,w:'Likely infiltration: the needle has gone through the vessel wall. Stop the pump and follow your training (often clamp, remove that needle, hold pressure, cold pack), then tell your team.'},
+ {s:'The venous needle has pulled out and blood is running onto the chair.',a:2,w:'Emergency. Stop the pump, clamp, press firmly on the site, and call 911 if bleeding is heavy or you feel faint. Secure taping and keeping the access uncovered help prevent this.'},
+ {s:'Your partner offers to take your blood pressure on your fistula arm.',a:1,w:'No BP cuffs, IVs or blood draws on the fistula arm. Squeezing it can damage or clot the access. Use the other arm.'},
+ {s:'The venous pressure alarm goes off. The line is kinked under your arm.',a:1,w:'Straighten the line and recheck pressures. If the alarm keeps going or the site swells, stop and follow your training.'},
+ {s:'The fistula is red and hot, there’s pus at an old needle site, and you feel feverish.',a:2,w:'Signs of infection. Call your team the same day; with fever or chills, don’t wait.'},
+ {s:'You’re wearing a snug watch and a tight sleeve on your fistula arm.',a:1,w:'Anything tight can slow flow. Keep jewelry and sleeves loose on that arm.'},
+ {s:'After removing the needles, you’ve held pressure for 30 minutes and it’s still bleeding.',a:2,w:'Much longer than your usual hold time needs your team’s advice, or 911 if it’s heavy. Your normal time is your baseline.'},
+ {s:'Your fingers on the fistula hand turn cold, numb and painful, especially during treatment.',a:2,w:'Could be “steal”: the fistula taking too much blood from the hand. Tell your team promptly.'},
+ {s:'A small bruise near yesterday’s site. The buzz is normal and it isn’t swelling.',a:0,w:'Small bruises are common. Keep rotating sites and watch it. Tell your team if it grows, hurts, or the thrill changes.'},
+ {s:'You often fall asleep lying on your fistula arm.',a:1,w:'Pressure for hours can slow flow and lead to clotting. Try a pillow or sleeping on the other side.'}
+];
+let i5=0;
+function L5(){
+ marks.innerHTML='';svg.classList.remove('tap');
+ const c=SC[i5];
+ P.innerHTML=`<div class="meta">Level 5 · Card ${i5+1} of ${SC.length}</div><h2>Safe or not?</h2>
+ <div class="bar"><i style="width:${i5/SC.length*100}%"></i></div>
+ <p class="q" style="font-size:20px;font-weight:700">${c.s}</p>
+ <div class="opts">${OPT5.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+ <div id="fb" class="fb"></div><div id="after"></div>`;
+ P.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.k,ok=k===c.a;award(ok);
+  P.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===c.a)x.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  fb((ok?'<b>Right call.</b> ':'<b>Best answer: '+OPT5[c.a]+'.</b> ')+c.w,ok?'ok':'bad');
+  if(i5<SC.length-1){$('#after').innerHTML='<button class="go" id="n5">Next card →</button>';$('#n5').onclick=()=>{i5++;L5()}}
+  else{$('#after').innerHTML=finish();bindNext()}
+ });
+}
+
+/* ---------- Results ---------- */
+const BADGES=[[1,'Anatomy ace','Level 1 with no misses'],[2,'Sharp shooter','Every needle placed right first time'],[3,'Smooth start','Connection order with no misses'],[4,'Clean finish','Disconnection order with no misses'],[5,'Red-flag spotter','Every safety call right']];
+function End(){
+ marks.innerHTML='';svg.classList.remove('tap','hide');
+ const got=BADGES.filter(b=>S.done[b[0]]&&!S.miss[b[0]]).length;
+ P.innerHTML=`<div class="meta">Results</div><h2>Your training score</h2>
+ <div class="big" style="margin-top:10px">${S.score}</div><p class="q">${got} of ${BADGES.length} badges earned · levels finished: ${Object.keys(S.done).length} of 5</p>
+ <div class="badges">${BADGES.map(b=>`<div class="badge ${S.done[b[0]]&&!S.miss[b[0]]?'got':''}"><b>${b[1]}</b>${b[2]}</div>`).join('')}</div>
+ <button class="go" id="again">Play again</button>`;
+ $('#again').onclick=()=>{S.score=0;S.streak=0;S.miss={};S.done={};i1=0;r2=0;i5=0;locked=false;svg.querySelectorAll('.show').forEach(e=>e.classList.remove('show'));go(1)};
+}
+
+function go(n){
+ S.lvl=n;locked=false;marks.innerHTML='';svg.classList.toggle('hide',n==1);hud();
+ if(n==1){if(S.done[1])i1=0;L1()}
+ else if(n==2){r2=0;L2()}
+ else if(n==3||n==4)LO();
+ else if(n==5){i5=0;L5()}
+ else End();
+}
+
+svg.addEventListener('click',e=>{
+ if(S.lvl==1){const q=Q1[i1];if(!q.tap||locked)return;const t=e.target.closest('[data-part]');
+  if(!t){fb('Tap on a blood vessel or the join.','info');return}
+  answer1(t.dataset.part===q.tap?true:-1,null);return}
+ if(S.lvl==2&&(ph=='a'||ph=='v')){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;place2(pt.matrixTransform(svg.getScreenCTM().inverse()))}
+});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.l)});
+go(1);
+}
+</script>
+</body>
+</html>
