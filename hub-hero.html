@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub Hero</title>
+<meta name="claude:search" content="Hub Hero is an educational game for practicing central venous catheter (CVC) connection and disconnection for home hemodialysis. Players pick the next correct step, scrub catheter hubs, wait for antiseptic to dry and dodge risky shortcuts while an illustrated dual-lumen catheter changes on screen. It includes a Safe-or-Risky quiz round, shields, scores and stars, like a patient-training quiz game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2e,#eef1fb);--deep:#14327a;--deep2:#0d2560;--sun:#ffcf3f;--red:#e03a3a;--blue:#2f6fe4;--scene:light-dark(#fde9d4,#2a2233);--skin:light-dark(#e7b08a,#b98463);--muted:light-dark(#4c5570,#aab3cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#game{background:var(--deep);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+.top p{margin:6px 0 0;color:#cfdaf7;max-width:60ch}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--deep2);border-radius:999px;padding:8px 14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.pill svg{width:20px;height:20px}
+.board{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--scene);border-radius:22px;overflow:hidden;position:relative;color:var(--ink)}
+.stage svg{display:block;width:100%;height:auto}
+.chips{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;color:#141a2e;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;opacity:.45;transition:opacity .3s}
+.chip.on{opacity:1;box-shadow:0 0 0 2px var(--sun)}
+.panel{background:#fff;color:#141a2e;border-radius:22px;padding:clamp(18px,2.5vw,28px);display:flex;flex-direction:column;gap:14px;min-height:420px}
+.prog{height:10px;background:#e7ecf8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sun);transition:width .4s}
+.kicker{font-weight:800;color:#5a6483;font-size:14px}
+.panel h2{font-size:clamp(24px,3vw,32px);color:var(--deep)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#f1f4fd;border:2px solid #dce3f6;border-radius:14px;padding:12px 16px;min-height:52px;font-weight:600;color:#141a2e;transition:transform .15s,background .2s}
+.opt:hover{background:#e6ecfc;transform:translateY(-1px)}
+.opt.bad{background:#ffe8e6;border-color:#f2a49c;color:#8f2219;text-decoration:line-through;cursor:default}
+.opt.good{background:#fff4cf;border-color:var(--sun)}
+.fb{border-radius:14px;padding:12px 16px;font-weight:600}
+.fb.ok{background:#fff4cf;color:#4d3a00}
+.fb.no{background:#ffe8e6;color:#7d1d15}
+.btn{background:var(--deep);color:#fff;border:0;border-radius:14px;padding:12px 22px;min-height:48px;font-weight:800;align-self:start}
+.btn.sun{background:var(--sun);color:#1b1b1b}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.modes{display:grid;gap:12px}
+.mode{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:#f1f4fd;border:2px solid #dce3f6;border-radius:18px;padding:14px;color:#141a2e}
+.mode:hover{border-color:var(--sun)}
+.mode b{font-family:Fredoka,sans-serif;font-size:21px;color:var(--deep);display:block}
+.mode small{color:#4c5570;font-size:14px}
+.mode .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:Fredoka;font-size:24px;color:#fff}
+.scrub{position:relative;height:140px;border-radius:18px;background:repeating-linear-gradient(90deg,#f1f4fd 0 18px,#e6ecfc 18px 36px);touch-action:none;user-select:none;display:grid;place-items:center;border:2px dashed #b9c5e6}
+.scrub span{font-weight:800;color:#4c5570;pointer-events:none}
+.meter{height:16px;background:#e7ecf8;border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf3f,#ffb000)}
+.ring{width:120px;height:120px;margin:4px auto}
+.big{font-family:Fredoka;font-size:56px;color:var(--deep);text-align:center;line-height:1}
+.stars{display:flex;gap:8px;justify-content:center}
+.stars svg{width:52px;height:52px}
+.q{font-size:20px;font-weight:700;background:#f1f4fd;border-radius:16px;padding:18px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .btn{align-self:stretch;font-size:18px}
+.safe{background:#1d7a4f}.risky{background:var(--red)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pp .5s}
+@keyframes pp{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.note{font-size:14px;color:#cfdaf7;margin-top:14px}
+</style>
+<section id="game" class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Hub Hero</h1>
+    <p>Practice connecting and disconnecting a dialysis catheter, one clean step at a time. Keep the germs out, keep your shields up.</p>
+   </div>
+   <div class="hud" aria-live="polite">
+    <div class="pill" id="shields" aria-label="Shields"></div>
+    <div class="pill" id="score">0 pts</div>
+   </div>
+  </div>
+  <div class="board">
+   <div class="stage">
+    <div class="chips"><span class="chip" id="cMask">Mask</span><span class="chip" id="cGlove">Clean gloves</span></div>
+    <svg id="scene" viewBox="0 0 400 390" role="img" aria-label="Dual-lumen catheter with red arterial and blue venous limbs"></svg>
+   </div>
+   <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+  <p class="note">Practice only. Always follow the exact steps, products and times your home dialysis nurse taught you. Steps follow the CDC Hemodialysis CVC Scrub-the-Hub protocol.</p>
+ </div>
+</section>
+
+<style>
+#learn h2{font-size:clamp(28px,4vw,40px);color:var(--ink);margin-bottom:18px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.rules div{border-top:4px solid var(--sun);padding-top:12px}
+.rules b{font-family:Fredoka;font-size:20px;display:block;margin-bottom:4px}
+.rules p{margin:0;color:var(--muted)}
+.call{margin-top:26px;padding:16px 20px;border-radius:16px;background:light-dark(#ffe8e6,#3a1a1a);color:light-dark(#7d1d15,#ffd0ca);font-weight:600}
+#learn a{color:inherit}
+</style>
+<section id="learn" class="band">
+ <div class="wrap">
+  <h2>Six habits every Hub Hero keeps</h2>
+  <div class="rules">
+   <div><b>Clamp before you open</b><p>Clamps are closed before a cap or bloodline comes off, and whenever nothing is attached.</p></div>
+   <div><b>One pad, one hub</b><p>A new antiseptic pad for each hub. Scrub the threads and the end with friction.</p></div>
+   <div><b>Let it dry</b><p>Antiseptic works best when it dries on its own. No blowing, fanning or setting it down.</p></div>
+   <div><b>Touch nothing</b><p>A clean hub never touches skin, clothing, bedding or gloves. Open for the shortest time possible.</p></div>
+   <div><b>New caps, every time</b><p>Old caps go in the trash. Never leave the catheter uncapped or unattended.</p></div>
+   <div><b>Hands bookend it</b><p>Clean hands and fresh gloves at the start; gloves off and clean hands at the end. Masks on during access.</p></div>
+  </div>
+  <p class="call">Fever, chills, redness, pus or pain at the exit site, a cracked or leaking catheter, or bleeding that won't stop: call your dialysis unit right away. In an emergency, call 911.</p>
+  <p style="color:var(--muted);font-size:14px;margin-top:18px">Source: <a href="https://www.cdc.gov/dialysis-safety/media/pdfs/Hemodialysis-Central-Venous-Catheter-STH-Protocol-P.pdf">CDC Hemodialysis Central Venous Catheter Scrub-the-Hub Protocol</a>. Your unit's protocol may add steps such as lock solutions, exit-site checks or specific scrub and dry times.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DRY_BAD=[["Blow on it to dry faster","Breath carries germs straight onto the clean hub."],["Set it on the bed for a moment","Once scrubbed, the hub must not touch any surface."],["Fan it with your hand","Fanning can bump the hub and stirs up germs. Just hold and wait."]];
+
+const CONNECT=[
+{p:"Treatment time! What comes first?",ok:"Put on masks: you and anyone helping",tip:"Masks keep breath droplets away from open hubs during connect and disconnect.",w:[["Take the caps off to get ready","Caps stay on until hands are clean, gloves are on and clamps are checked."],["Start scrubbing the hub","Hands and gloves come before you touch the hub."]],d:S=>S.mask=1},
+{p:"Masks on. Next?",ok:"Clean your hands, then put on new clean gloves",tip:"Hand hygiene first, every time, then a fresh pair of gloves.",w:[["Gloves on, no washing: they're new","Unwashed hands can contaminate gloves while you pull them on."],["Reuse the gloves from last time","Always a new pair for each connection."]],d:S=>S.gloves=1},
+{p:"Before any cap comes off…",ok:"Check that both catheter clamps are closed",tip:"Always clamp before removing a cap. An open, uncapped limb can let air in or blood out.",w:[["Unclamp so blood is ready to flow","Clamps stay closed until a syringe or bloodline is attached."],["Pull off both caps to save time","Never uncap before confirming the clamps are closed."]],d:S=>S.chk=1},
+{p:"Clamps closed. Start with the red (arterial) limb.",ok:"Remove the red cap and throw it away",tip:"One limb at a time keeps each hub open for the shortest time.",w:[["Remove both caps and lay the hubs on the blanket","Hubs never touch nonsterile surfaces, and stay open as briefly as possible."],["Keep the old cap to reuse later","Old caps go in the trash. New sterile caps go on at the end."]],d:S=>{S.cap.r=0;S.germ.r=3}},
+{p:"The red hub is open.",ok:"Scrub the threads and end with a NEW antiseptic pad, with friction",tip:"Friction removes residue like dried blood so the antiseptic can do its job.",w:[["Give the tip a quick dab","A dab misses the threads. Scrub the threads and the end with friction."],["Wipe it with your gloved finger first","Gloves are clean, not sterile. Only the pad touches the hub."]],m:"scrub",L:"r"},
+{p:"Scrubbed! The antiseptic is still wet.",ok:"Hold the limb up and let it air-dry",tip:"Antiseptic works best when it dries completely. Keep the hub off every surface.",w:[DRY_BAD[0],DRY_BAD[1]],m:"dry",L:"r"},
+{p:"Red hub is clean and dry.",ok:"Attach a sterile syringe, unclamp, withdraw and flush as taught, then clamp",tip:"Syringe on first, then unclamp. Clamp again when you're done.",w:[["Unclamp first, then look for the syringe","The limb stays clamped whenever nothing is attached."],["Skip the syringe and connect the bloodline","Withdraw and flush first, per your unit's protocol."]],d:S=>S.syr.r=1},
+{p:"Now the blue (venous) limb.",ok:"Remove the blue cap with the clamp still closed",tip:"Same routine, second limb.",w:[["Unclamp blue, then remove the cap","The clamp stays closed whenever the cap comes off."],["Step away for a drink while the syringe hangs","Never leave an accessed catheter unattended."]],d:S=>{S.cap.b=0;S.germ.b=3}},
+{p:"Blue hub open.",ok:"Scrub it with a fresh pad: threads and end",tip:"A separate pad for each hub, every time.",w:[["Reuse the red hub's pad, it's still wet","Each hub gets its own new pad so germs don't travel across."],["Rinse it with tap water","Water is not an antiseptic and can carry germs of its own."]],m:"scrub",L:"b"},
+{p:"Wet antiseptic on blue.",ok:"Hold it up and let it air-dry",tip:"Patience pays off. Dry means disinfected.",w:[DRY_BAD[2],["Tuck it into your shirt to keep it still","The hub must not touch clothing or skin."]],m:"dry",L:"b"},
+{p:"Blue hub is clean and dry.",ok:"Attach a sterile syringe, unclamp, withdraw and flush, then clamp",tip:"Same as the red side.",w:[["Push solution in without withdrawing first","Withdraw first, exactly as your unit's protocol says."],["Touch the syringe tip to check it's sealed","Sterile tips are never touched."]],d:S=>S.syr.b=1},
+{p:"Both limbs flushed. Time to connect.",ok:"Red line to red hub, blue line to blue hub, tips untouched",tip:"Match the colors: red (arterial) takes blood to the machine, blue (venous) brings it back.",w:[["Connect the blue line to the red hub","Swapped lines recirculate cleaned blood and make dialysis less effective."],["Rest the line tips on the blanket while you set up","Line tips stay off every surface."]],d:S=>{S.syr.r=S.syr.b=0;S.line.r=S.line.b=1}},
+{p:"Lines connected and secure.",ok:"Unclamp both limbs and start treatment as your machine guides",tip:"Check every connection is snug before blood starts to flow.",w:[["Start the pump with the clamps still closed","Nothing can flow past a closed clamp. The machine will alarm."],["Unclamp only the red limb","Both limbs must be open: blood goes out red and returns blue."]],d:S=>S.clamp.r=S.clamp.b=0},
+{p:"Treatment is running.",ok:"Remove your gloves and clean your hands",tip:"Gloves off, hands clean. That's how every connection ends.",w:[["Keep the same gloves on for hours","Used gloves now carry whatever they touched."],["Lift the dressing to peek at the exit site","Leave the dressing alone unless it's dressing-change time."]],d:S=>S.gloves=0}
+];
+
+const DISCONNECT=[
+{p:"Treatment is finished and your blood has been returned. First?",ok:"Mask on, clean hands, new clean gloves",tip:"Disconnection starts like connection: mask, hands, fresh gloves.",w:[["Grab the bloodline and pull it off","Hands and gloves first, and clamps before anything is disconnected."],["Reuse the gloves from connection","A new pair for disconnection."]],d:S=>{S.mask=1;S.gloves=1}},
+{p:"Gloved up.",ok:"Clamp both catheter limbs",tip:"Clamp before you disconnect. Always.",w:[["Disconnect the lines, then clamp","An unclamped open limb can bleed or draw in air."],["Clamp only the red limb","Both limbs get clamped."]],d:S=>S.clamp.r=S.clamp.b=1},
+{p:"Clamps closed. Red side first.",ok:"Disconnect the red bloodline without touching the hub",tip:"One limb at a time.",w:[["Disconnect both lines at once and let them drop","Work one limb at a time and never let hubs touch anything."],["Unscrew it, then rest the hub on your lap","Hubs never touch clothing or skin."]],d:S=>{S.line.r=0;S.germ.r=3}},
+{p:"Red hub open.",ok:"Scrub the threads and end with a new antiseptic pad",tip:"After disconnecting, the hub gets disinfected again before the new cap goes on.",w:[["Cap it right away, no cleaning needed","Blood left on the hub feeds germs. Scrub before capping."],["Wipe it with gauze","Use an antiseptic pad, not plain gauze."]],m:"scrub",L:"r"},
+{p:"Antiseptic is wet.",ok:"Hold the limb and let it air-dry",tip:"Hold the catheter until the antiseptic dries.",w:[DRY_BAD[0],DRY_BAD[1]],m:"dry",L:"r"},
+{p:"Red hub is dry.",ok:"Flush and lock as your unit prescribes, then attach a NEW sterile cap",tip:"Lock solution helps keep the catheter open between treatments. Follow your prescription exactly.",w:[["Screw the old cap back on","Old caps go in the trash. Always a new sterile cap."],["Leave it uncapped overnight to breathe","A catheter is never left uncapped."]],d:S=>S.cap.r=1},
+{p:"Now the blue side.",ok:"Disconnect the blue line, clamp confirmed closed",tip:"Check the clamp, then disconnect.",w:[["Open the blue clamp to drain the line first","Clamps stay closed while you disconnect."],["Pull both lines off together","One limb at a time."]],d:S=>{S.line.b=0;S.germ.b=3}},
+{p:"Blue hub open.",ok:"Scrub it with a fresh pad: threads and end",tip:"New pad for each hub.",w:[["Use the red side's pad again","Each hub gets its own new pad."],["Quick swipe across the tip","Scrub the threads and the end with friction."]],m:"scrub",L:"b"},
+{p:"Wet antiseptic on blue.",ok:"Hold it and let it air-dry",tip:"Dry means disinfected.",w:[DRY_BAD[2],DRY_BAD[1]],m:"dry",L:"b"},
+{p:"Blue hub is dry.",ok:"Flush and lock as prescribed, then attach a NEW sterile cap",tip:"Same as the red side.",w:[["Cap it with the cap that fell on the floor","Anything that touched the floor goes in the trash."],["Lock it with whatever is left in the red syringe","Use only the solution and syringes your unit prescribes for each limb."]],d:S=>S.cap.b=1},
+{p:"Both limbs capped.",ok:"Double-check both clamps are still closed",tip:"Clamps stay closed between treatments.",w:[["Open the clamps so the solution can move","Clamps stay closed between treatments."],["Wrap the caps in lots of tape","Tape residue makes the next scrub harder. Use tape with caution."]],d:S=>S.chk=1},
+{p:"All secure.",ok:"Remove your gloves and clean your hands",tip:"Hands bookend every catheter task.",w:[["Keep the gloves on to tidy up","Gloves off, then clean hands."],["Throw the old caps in the sink","Old caps and pads go straight in the trash."]],d:S=>{S.gloves=0;S.mask=0}}
+];
+
+const QUIZ=[
+["Leaving the catheter uncapped while you answer the door","risky","Never leave an uncapped or accessed catheter unattended. Clamp, cap, then go."],
+["Using a separate antiseptic pad for each hub","safe","One pad per hub stops germs moving from one limb to the other."],
+["Blowing on the hub so the antiseptic dries faster","risky","Breath carries germs. Let the antiseptic air-dry."],
+["Clamping the catheter before you take off a cap","safe","Clamp before opening, every time."],
+["Putting back a cap that rolled onto the floor","risky","Dropped caps go in the trash. Use a new sterile cap."],
+["Calling your dialysis unit about fever, chills or redness at the exit site","safe","These can be signs of infection. Call right away."],
+["Using scissors near the catheter","risky","Sharp tools near the catheter can cut it. Keep them away."],
+["Soaking in a bath or swimming with your catheter","risky","Keep the catheter and dressing dry. Ask your unit what's allowed for bathing."],
+["Wearing masks during connection and disconnection","safe","Masks are recommended for patient and helper during access."],
+["Scrubbing the hub threads, not just the tip","safe","Germs hide in the threads. Scrub threads and end with friction."],
+["Wiping the hub with your gloved finger before scrubbing","risky","Gloves are clean, not sterile. Only the antiseptic pad touches the hub."],
+["If the catheter cracks or leaks: clamp above the break and call your unit","safe","Clamp between the break and your body, then call for help right away."]
+];
+
+const MODES={connect:{t:"Connect",steps:CONNECT,init:()=>({mask:0,gloves:0,chk:0,clamp:{r:1,b:1},cap:{r:1,b:1},syr:{r:0,b:0},line:{r:0,b:0},germ:{r:0,b:0},clean:{r:0,b:0},wet:{r:0,b:0},hi:""})},
+ disconnect:{t:"Disconnect",steps:DISCONNECT,init:()=>({mask:0,gloves:0,chk:0,clamp:{r:0,b:0},cap:{r:0,b:0},syr:{r:0,b:0},line:{r:1,b:1},germ:{r:0,b:0},clean:{r:0,b:0},wet:{r:0,b:0},hi:""})},
+ quiz:{t:"Safe or Risky?"}};
+
+let G, timer=null, flash=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const best=()=>{try{return JSON.parse(localStorage.getItem("hubhero-best")||"{}")}catch(e){return {}}};
+const saveBest=(m,s)=>{try{const b=best();if(!b[m]||s>b[m]){b[m]=s;localStorage.setItem("hubhero-best",JSON.stringify(b))}}catch(e){}};
+
+function menu(){stop();G={phase:"menu",score:0,shields:3,S:MODES.connect.init()};draw()}
+function start(mode){stop();G={mode,phase:mode==="quiz"?"quiz":"choose",i:0,score:0,shields:3,miss:0,total:0,S:mode==="quiz"?MODES.connect.init():MODES[mode].init(),opts:null,bad:[],fb:null,meter:0,dryT:0,qs:mode==="quiz"?shuffle(QUIZ.map((q,i)=>i)).slice(0,8):null,ans:null};if(mode!=="quiz")setOpts();draw()}
+function setOpts(){const st=MODES[G.mode].steps[G.i];G.opts=shuffle([st.ok,...st.w.map(x=>x[0])]);G.bad=[];G.fb=null;G.miss=0;G.S.hi=st.L||""}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function hurt(){G.shields--;G.total++;G.miss++;flash=Date.now();if(G.shields<=0){stop();G.phase="over"}}
+
+function pick(k){
+ const st=MODES[G.mode].steps[G.i],txt=G.opts[k];
+ if(txt===st.ok){G.score+=G.miss?40:100;if(st.d)st.d(G.S);G.fb={ok:1,t:st.tip};
+  if(st.m==="scrub"){G.phase="scrub";G.meter=0}else if(st.m==="dry"){G.phase="dry";G.dryT=0;G.S.wet[st.L]=1;runDry()}else G.phase="tip";
+ }else{G.bad.push(k);const w=st.w.find(x=>x[0]===txt);G.fb={ok:0,t:w?w[1]:"Not quite."};const L=st.L||(Math.random()<.5?"r":"b");G.S.germ[L]=Math.max(G.S.germ[L],1);hurt()}
+ draw();
+}
+function next(){
+ const steps=MODES[G.mode].steps;G.S.hi="";
+ if(++G.i>=steps.length){finish();return}
+ G.phase="choose";setOpts();draw()
+}
+function finish(){stop();G.phase="end";G.S.hi="";saveBest(G.mode,G.score);draw()}
+function scrubAdd(n){if(G.phase!=="scrub")return;const L=MODES[G.mode].steps[G.i].L;G.meter=Math.min(100,G.meter+n);G.S.clean[L]=G.meter/100;G.S.germ[L]=G.meter>=100?0:Math.ceil(3*(1-G.meter/100));
+ if(G.meter>=100){G.score+=50;G.S.clean[L]=1;G.fb={ok:1,t:"Squeaky clean! Threads and end scrubbed with friction."};G.phase="tip";draw()}else{const m=document.querySelector(".meter i");if(m)m.style.width=G.meter+"%";drawScene()}}
+function runDry(){stop();const L=MODES[G.mode].steps[G.i].L;timer=setInterval(()=>{G.dryT+=100;const r=document.getElementById("ringArc");const t=document.getElementById("dryNum");const left=Math.max(0,5000-G.dryT);if(r)r.setAttribute("stroke-dashoffset",(314*(left/5000)).toFixed(1));if(t)t.textContent=Math.ceil(left/1000);
+ if(G.dryT>=5000){stop();G.S.wet[L]=0;G.score+=50;G.fb={ok:1,t:"Dry and disinfected. You kept your hands steady."};G.phase="tip";draw()}},100)}
+function tempt(k){if(G.phase!=="dry")return;const L=MODES[G.mode].steps[G.i].L;G.S.germ[L]=1;G.S.clean[L]=0.4;G.fb={ok:0,t:DRY_BAD[k][1]+" Re-scrub and start drying again."};hurt();if(G.phase==="over"){draw();return}G.S.clean[L]=1;G.S.germ[L]=0;G.dryT=0;draw();runDry()}
+function quizAns(a){const q=QUIZ[G.qs[G.i]];const ok=q[1]===a;G.ans={ok,t:q[2]};if(ok)G.score+=100;else hurt();if(G.phase!=="over")G.phase="qfb";draw()}
+function quizNext(){if(++G.i>=G.qs.length){finish();return}G.phase="quiz";G.ans=null;draw()}
+
+/* ---------- Scene ---------- */
+const P={r:{hx:130,cx:156,cy:226,tube:"M196,168 C190,205 140,212 130,272",col:"var(--red)",dk:"#a82020",lab:"Arterial",lx:52},
+         b:{hx:270,cx:244,cy:226,tube:"M204,168 C210,205 260,212 270,272",col:"var(--blue)",dk:"#1d4ba8",lab:"Venous",lx:348}};
+function germ(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9,0 C-9,-8 -4,-11 0,-10 C5,-12 10,-7 9,-1 C12,4 7,10 1,9 C-5,12 -11,6 -9,0Z" fill="#7cb83a" stroke="#4f7d1f" stroke-width="1.5"/><circle cx="-3" cy="-2" r="2.4" fill="#fff"/><circle cx="3.5" cy="-2" r="2.4" fill="#fff"/><circle cx="-2.6" cy="-1.6" r="1.1" fill="#1b1b1b"/><circle cx="3.9" cy="-1.6" r="1.1" fill="#1b1b1b"/><path d="M-3,4 Q0,6 3,4" stroke="#1b1b1b" stroke-width="1.2" fill="none"/></g>`}
+function star(x,y,s){return `<path transform="translate(${x} ${y}) scale(${s})" d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2Z" fill="var(--sun)" stroke="#b88a00" stroke-width=".8"/>`}
+function limb(k){
+ const S=G.S,p=P[k],x=p.hx,out=[];
+ const hi=S.hi===k;
+ out.push(`<path d="${p.tube}" stroke="#c9ccd6" stroke-width="15" fill="none" stroke-linecap="round"/><path d="${p.tube}" stroke="#f6f7fb" stroke-width="11" fill="none" stroke-linecap="round"/><path d="${p.tube}" stroke="${p.col}" stroke-width="3" fill="none" opacity=".55"/>`);
+ // bloodline
+ if(S.line[k]){const d=k==="r"?`M${x},318 V350 Q${x},374 ${x+30},374 H400`:`M${x},318 V332 Q${x},352 ${x+26},352 H400`;out.push(`<path d="${d}" stroke="${p.dk}" stroke-width="12" fill="none"/><path d="${d}" stroke="${p.col}" stroke-width="7" fill="none"/>`)}
+ // hub
+ out.push(`<rect x="${x-13}" y="270" width="26" height="36" rx="5" fill="${p.col}" stroke="${p.dk}" stroke-width="2"/><rect x="${x-9}" y="304" width="18" height="14" rx="2" fill="#eef0f5" stroke="#9aa0b2"/>`);
+ for(let i=0;i<3;i++)out.push(`<line x1="${x-9}" x2="${x+9}" y1="${307+i*4}" y2="${305+i*4}" stroke="#9aa0b2" stroke-width="1.3"/>`);
+ if(hi)out.push(`<circle cx="${x}" cy="300" r="34" fill="none" stroke="var(--sun)" stroke-width="4" stroke-dasharray="6 6"><animateTransform attributeName="transform" type="rotate" from="0 ${x} 300" to="360 ${x} 300" dur="8s" repeatCount="indefinite"/></circle>`);
+ if(S.cap[k])out.push(`<rect x="${x-12}" y="314" width="24" height="22" rx="6" fill="${p.dk}" stroke="#0e1530" stroke-width="1.5"/><rect x="${x-12}" y="318" width="24" height="3" fill="#ffffff55"/>`);
+ if(S.syr[k])out.push(`<rect x="${x-8}" y="318" width="16" height="48" rx="3" fill="#fff" stroke="#8890a8" stroke-width="1.5"/><rect x="${x-8}" y="340" width="16" height="26" fill="${k==="r"?"#e9a0a0":"#cfe0ff"}" opacity=".8"/><rect x="${x-2}" y="366" width="4" height="12" fill="#8890a8"/><rect x="${x-10}" y="376" width="20" height="4" rx="2" fill="#8890a8"/>`);
+ if(S.wet[k])out.push(`<ellipse cx="${x-7}" cy="312" rx="4" ry="6" fill="#8fd3ff" opacity=".9"/><ellipse cx="${x+6}" cy="318" rx="3" ry="4.5" fill="#8fd3ff" opacity=".9"/>`);
+ if(S.clean[k]>=1&&!S.wet[k]&&!S.cap[k]&&!S.line[k]&&!S.syr[k])out.push(star(x-20,300,1)+star(x+20,312,.8)+star(x+14,286,.6));
+ const g=S.germ[k];const gp=[[x-18,322],[x+18,328],[x,340]];for(let i=0;i<g;i++)out.push(germ(gp[i][0],gp[i][1],1.1));
+ // clamp
+ const cl=S.clamp[k],ang=k==="r"?38:-38;
+ out.push(`<g transform="translate(${p.cx} ${p.cy}) rotate(${ang})">${cl?`<rect x="-20" y="-9" width="40" height="18" rx="5" fill="#fff" stroke="#2b3350" stroke-width="2"/><rect x="8" y="-9" width="12" height="18" rx="4" fill="${p.col}"/><line x1="-14" x2="4" y1="0" y2="0" stroke="#2b3350" stroke-width="2"/>`:`<rect x="-20" y="-16" width="40" height="8" rx="4" fill="#fff" stroke="#2b3350" stroke-width="2"/><rect x="-20" y="8" width="40" height="8" rx="4" fill="#fff" stroke="#2b3350" stroke-width="2"/><rect x="10" y="-22" width="12" height="10" rx="3" fill="${p.col}"/>`}</g>`);
+ out.push(`<text x="${p.cx+(k==="r"?-30:30)}" y="${p.cy+4}" text-anchor="${k==="r"?"end":"start"}" font-family="Nunito" font-weight="800" font-size="13" fill="currentColor">${cl?"Clamped":"Open"}</text>`);
+ out.push(`<text x="${p.lx}" y="296" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="16" fill="${p.col}">${p.lab}</text>`);
+ return out.join("");
+}
+function drawScene(){
+ const S=G.S;const bothLines=S.line.r||S.line.b;
+ $("scene").innerHTML=`
+ <path d="M0,0 H400 V92 Q300,150 200,132 Q100,114 0,150Z" fill="var(--skin)"/>
+ <path d="M0,150 Q100,114 200,132 Q300,150 400,92 V104 Q300,162 200,144 Q100,126 0,162Z" fill="#000" opacity=".08"/>
+ <path d="M150,10 Q205,36 260,12" stroke="#00000022" stroke-width="3" fill="none"/>
+ <rect x="166" y="38" width="68" height="58" rx="12" fill="#fbfcff" stroke="#b9c0d4" stroke-width="2" stroke-dasharray="5 4"/>
+ <text x="200" y="34" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#5b3b28">Dressing</text>
+ <path d="M200,74 V150" stroke="#c9ccd6" stroke-width="17" stroke-linecap="round"/><path d="M200,74 V150" stroke="#f6f7fb" stroke-width="13" stroke-linecap="round"/>
+ <circle cx="200" cy="72" r="5" fill="#e3c2b0"/>
+ <rect x="183" y="140" width="34" height="30" rx="9" fill="#fff" stroke="#9aa0b2" stroke-width="2"/>
+ ${limb("r")}${limb("b")}
+ ${bothLines?`<text x="392" y="342" text-anchor="end" font-family="Nunito" font-weight="800" font-size="12" fill="currentColor" opacity=".7">to machine</text>`:""}
+ `;
+ $("cMask").classList.toggle("on",!!S.mask);$("cGlove").classList.toggle("on",!!S.gloves);
+}
+
+/* ---------- Panel ---------- */
+const shieldSvg=on=>`<svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V11 C20 16.5 16.5 20.5 12 22 C7.5 20.5 4 16.5 4 11 V5Z" fill="${on?"#ffcf3f":"#2a4597"}" stroke="${on?"#b88a00":"#3c58aa"}" stroke-width="1.5"/></svg>`;
+const starSvg=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?"#ffcf3f":"#e3e8f5"}" stroke="${on?"#b88a00":"#c5cde2"}" stroke-width="1"/></svg>`;
+function hud(){$("shields").innerHTML=[0,1,2].map(i=>shieldSvg(i<G.shields)).join("");$("score").textContent=G.score+" pts";if(flash&&Date.now()-flash<300){$("shields").classList.remove("shake");void $("shields").offsetWidth;$("shields").classList.add("shake")}}
+function progress(){const n=G.mode==="quiz"?G.qs.length:MODES[G.mode].steps.length;return `<div class="kicker">${esc(MODES[G.mode].t)} · step ${Math.min(G.i+1,n)} of ${n}</div><div class="prog"><i style="width:${(G.i/n*100).toFixed(0)}%"></i></div>`}
+function fbBox(){return G.fb?`<div class="fb ${G.fb.ok?"ok":"no"} pop">${G.fb.ok?"Nice! ":"Germ alert! "}${esc(G.fb.t)}</div>`:""}
+
+function draw(){
+ drawScene();hud();const el=$("panel");let h="";
+ if(G.phase==="menu"){const b=best();
+  h=`<h2>Pick a challenge</h2><p style="margin:0;color:#4c5570">Choose the right next step. Wrong moves let germs in and cost a shield. Lose all three and it's game over.</p>
+  <div class="modes">
+   <button class="mode" id="mConnect"><span class="ic" style="background:var(--red)">1</span><span><b>Connect</b><small>Mask to bloodlines: 14 steps with scrub and dry challenges${b.connect?` · best ${b.connect}`:""}</small></span></button>
+   <button class="mode" id="mDisconnect"><span class="ic" style="background:var(--blue)">2</span><span><b>Disconnect</b><small>Clamp, scrub, lock, new caps: 12 steps${b.disconnect?` · best ${b.disconnect}`:""}</small></span></button>
+   <button class="mode" id="mQuiz"><span class="ic" style="background:#1d7a4f">3</span><span><b>Safe or Risky?</b><small>8 rapid-fire everyday catheter situations${b.quiz?` · best ${b.quiz}`:""}</small></span></button>
+  </div>`;
+ }else if(G.phase==="choose"){const st=MODES[G.mode].steps[G.i];
+  h=progress()+`<h2>${esc(st.p)}</h2><div class="opts">${G.opts.map((o,k)=>{const bad=G.bad.includes(k);return `<button class="opt${bad?" bad":""}" data-k="${k}" ${bad?"disabled":""}>${esc(o)}</button>`}).join("")}</div>${fbBox()}`;
+ }else if(G.phase==="scrub"){
+  h=progress()+`<h2>Scrub the ${MODES[G.mode].steps[G.i].L==="r"?"red":"blue"} hub!</h2><p style="margin:0;color:#4c5570">Rub back and forth across the pad, or tap Scrub, until the meter is full. Watch the germs disappear.</p>
+  <div class="scrub" id="pad"><span>Rub here</span></div><div class="meter"><i style="width:${G.meter}%"></i></div><button class="btn sun" id="scrubBtn">Scrub</button>`;
+ }else if(G.phase==="dry"){
+  h=progress()+`<h2>Hold steady while it dries</h2><p style="margin:0;color:#4c5570">Keep the limb in the air. Don't take the shortcuts.</p>
+  <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#e7ecf8" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#8fd3ff" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/><text id="dryNum" x="60" y="72" text-anchor="middle" font-family="Fredoka" font-size="36" fill="#14327a">5</text></svg>
+  <div class="row">${shuffle([0,1,2]).map(k=>`<button class="btn" style="background:#5a6483" data-t="${k}">${esc(DRY_BAD[k][0])}</button>`).join("")}</div>${fbBox()}`;
+ }else if(G.phase==="tip"){
+  h=progress()+fbBox()+`<button class="btn sun" id="nextBtn">${G.i+1>=MODES[G.mode].steps.length?"Finish":"Next step"}</button>`;
+ }else if(G.phase==="quiz"||G.phase==="qfb"){const q=QUIZ[G.qs[G.i]];
+  h=progress()+`<h2>Safe or risky?</h2><div class="q">${esc(q[0])}</div>`+(G.phase==="quiz"?`<div class="duo"><button class="btn safe" id="aSafe">Safe</button><button class="btn risky" id="aRisky">Risky</button></div>`:`<div class="fb ${G.ans.ok?"ok":"no"} pop"><b>${q[1]==="safe"?"Safe.":"Risky."}</b> ${esc(G.ans.t)}</div><button class="btn sun" id="qNext">${G.i+1>=G.qs.length?"Finish":"Next"}</button>`);
+ }else if(G.phase==="end"){const st=G.total===0?3:G.total<=2?2:1;
+  h=`<h2>${st===3?"Hub Hero!":st===2?"Nicely done":"You made it"}</h2><div class="stars">${[0,1,2].map(i=>starSvg(i<st)).join("")}</div><div class="big">${G.score}</div><p style="text-align:center;margin:0;color:#4c5570">${G.total===0?"Not a single germ got through.":`${G.total} slip${G.total>1?"s":""} along the way. Run it again to make it spotless.`}</p>
+  <div class="row" style="justify-content:center"><button class="btn sun" id="again">Play again</button><button class="btn" id="toMenu">Other challenges</button></div>`;
+ }else if(G.phase==="over"){
+  h=`<h2>Germs got through!</h2><p style="margin:0">${esc(G.fb?G.fb.t:G.ans?G.ans.t:"")}</p>${germBig()}<p style="margin:0;color:#4c5570">Every shortcut is a door for infection. Try again, one clean step at a time.</p><div class="row"><button class="btn sun" id="again">Try again</button><button class="btn" id="toMenu">Other challenges</button></div>`;
+ }
+ el.innerHTML=h;bind();
+}
+function germBig(){return `<svg viewBox="-20 -20 40 40" width="90" height="90" style="align-self:center" class="pop">${germ(0,0,1.5)}</svg>`}
+
+function bind(){
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on("mConnect",()=>start("connect"));on("mDisconnect",()=>start("disconnect"));on("mQuiz",()=>start("quiz"));
+ on("nextBtn",next);on("again",()=>start(G.mode));on("toMenu",menu);
+ on("aSafe",()=>quizAns("safe"));on("aRisky",()=>quizAns("risky"));on("qNext",quizNext);
+ on("scrubBtn",()=>scrubAdd(9));
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tempt(+b.dataset.t));
+ const pad=$("pad");
+ if(pad){let lx=null,acc=0;
+  pad.onpointerdown=e=>{lx=e.clientX;pad.setPointerCapture(e.pointerId)};
+  pad.onpointermove=e=>{if(lx===null)return;acc+=Math.abs(e.clientX-lx);lx=e.clientX;if(acc>30){scrubAdd(Math.floor(acc/30)*3);acc%=30}};
+  pad.onpointerup=pad.onpointercancel=()=>{lx=null}}
+ const first=document.querySelector("#panel .opt:not([disabled]), #panel #nextBtn, #panel #qNext");
+ if(first&&G.phase!=="menu"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#panel"))first.focus();
+}
+
+window.claude?.hot?.snapshot?.(()=>G);
+const boot=d=>{if(d&&d.phase){G=d;if(G.phase==="dry")runDry();draw()}else menu()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
