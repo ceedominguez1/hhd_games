@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1324);--ink:light-dark(#14213d,#eef1fb);--mut:light-dark(#545e73,#aab2c9);--band:light-dark(#1f45b5,#1b3796);--red:#d62839;--vein:#2f5fd0;--skin:light-dark(#f2c9a6,#c79874);--skin2:light-dark(#e3ae86,#a97a58);--card:light-dark(#fbf5ef,#181d33);--line:light-dark(#ead9c8,#2b3352);--ok:light-dark(#0b7d6e,#3cc7b2);--hi:#ffd23f}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1324);--ink:light-dark(#14213d,#eef1fb);--mut:light-dark(#545e73,#aab2c9);--band:light-dark(#1f45b5,#1b3796);--red:#d62839;--vein:#2f5fd0;--skin:light-dark(#f2c9a6,#c79874);--skin2:light-dark(#e3ae86,#a97a58);--card:light-dark(#fbf5ef,#181d33);--line:light-dark(#ead9c8,#2b3352);--ok:light-dark(#0b7d6e,#3cc7b2);--hi:#ffd23f;--shirt:light-dark(#4d5f86,#3a4868);--shirt2:light-dark(#3a4a6d,#2b3753)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -69,27 +69,39 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 </style>
 <main>
 <div class="fig">
-<svg id="arm" viewBox="0 0 900 340" role="img" aria-label="Illustration of an upper arm with a fistula: brachial artery joined to the cephalic vein near the elbow, with blood flowing up toward the shoulder">
+<svg id="arm" viewBox="-250 0 1150 340" role="img" aria-label="Illustration of an arm held out palm up, from hand to shoulder sleeve, with an upper-arm fistula: the brachial artery joined to the cephalic vein just above the elbow crease, with blood flowing up toward the shoulder">
  <defs>
   <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--skin)"/><stop offset="1" stop-color="var(--skin2)"/></linearGradient>
  </defs>
- <path d="M70 175 Q52 260 64 340 L188 340 Q182 290 196 250 Z" fill="url(#sk)"/>
- <path d="M120 88 C400 70 700 58 860 66 Q905 70 902 175 Q900 282 860 284 C700 284 400 274 120 254 Q58 236 64 170 Q70 98 120 88 Z" fill="url(#sk)"/>
- <path d="M120 88 C400 70 700 58 860 66" fill="none" stroke="var(--skin2)" stroke-width="2" opacity=".6"/>
- <path id="artery" d="M890 236 C640 240 330 232 140 212 Q108 228 104 340" fill="none" stroke="var(--red)" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+ <g fill="url(#sk)" stroke="var(--skin2)" stroke-width="2">
+  <path d="M-120 128 C-132 104 -156 84 -182 84 C-198 86 -196 102 -182 110 C-166 118 -152 124 -140 130 Z"/>
+  <rect x="-246" y="128" width="64" height="21" rx="10"/>
+  <rect x="-252" y="151" width="70" height="21" rx="10"/>
+  <rect x="-246" y="174" width="64" height="21" rx="10"/>
+  <rect x="-232" y="197" width="50" height="19" rx="9"/>
+  <path d="M-104 126 C-140 118 -176 118 -196 126 L-198 214 C-176 222 -140 222 -104 212 Z"/>
+  <path d="M-110 126 C10 106 80 92 150 100 C400 72 650 58 812 56 L812 296 C650 290 400 270 150 254 C60 246 -30 226 -112 212 Z"/>
+ </g>
+ <path d="M-150 150 Q-130 170 -150 196" fill="none" stroke="var(--skin2)" stroke-width="2" opacity=".8"/>
+ <path d="M-96 138 Q-90 168 -96 200M-86 136 Q-80 168 -86 202" fill="none" stroke="var(--skin2)" stroke-width="2" opacity=".7"/>
+ <path d="M116 146 Q136 176 116 208" fill="none" stroke="var(--skin2)" stroke-width="2.5" opacity=".8"/>
+ <path id="artery" d="M890 236 C640 240 330 232 140 212 C60 205 -20 196 -104 190" fill="none" stroke="var(--red)" stroke-width="9" stroke-linecap="round" opacity=".8"/>
  <path id="vein" fill="none" stroke="var(--vein)" stroke-width="20" stroke-linecap="round"/>
  <path id="veinHi" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".28" transform="translate(0,-5)"/>
  <path id="flow" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
  <circle cx="140" cy="210" r="13" fill="#7b3fa0" stroke="#fff" stroke-width="3"/>
- <path id="artHit" data-part="artery" d="M890 236 C640 240 330 232 140 212 Q108 228 104 340" fill="none" stroke="transparent" stroke-width="30" pointer-events="stroke"/>
+ <path d="M796 36 C840 30 880 28 900 28 L900 322 C880 320 840 316 796 312 C784 230 784 120 796 36 Z" fill="var(--shirt)"/>
+ <path d="M796 36 C784 120 784 230 796 312" fill="none" stroke="var(--shirt2)" stroke-width="6" stroke-linecap="round"/>
+ <path id="artHit" data-part="artery" d="M890 236 C640 240 330 232 140 212 C60 205 -20 196 -104 190" fill="none" stroke="transparent" stroke-width="30" pointer-events="stroke"/>
  <path id="veinHit" data-part="vein" fill="none" stroke="transparent" stroke-width="40" pointer-events="stroke"/>
  <circle data-part="anast" cx="140" cy="210" r="26" fill="transparent"/>
- <text class="lbl p q" data-for="anast" x="158" y="250">Anastomosis</text>
+ <text class="lbl p q" data-for="anast" x="158" y="248">Anastomosis</text>
  <text class="lbl r q" data-for="artery" x="470" y="262">Brachial artery</text>
  <text class="lbl v q" data-for="vein" x="430" y="97">Fistula vein (cephalic)</text>
- <text class="lbl" x="22" y="56">Elbow</text>
- <text class="lbl" x="690" y="40">Toward shoulder &amp; heart →</text>
- <g id="ruler"><line x1="760" y1="312" x2="832" y2="312" stroke="var(--ink)" stroke-width="3"/><line x1="760" y1="305" x2="760" y2="319" stroke="var(--ink)" stroke-width="3"/><line x1="832" y1="305" x2="832" y2="319" stroke="var(--ink)" stroke-width="3"/><text class="lbl" x="742" y="335" style="font-size:13px">1 inch (game scale)</text></g>
+ <text class="lbl" x="96" y="290">Elbow crease</text>
+ <text class="lbl" x="-236" y="250">Hand</text>
+ <text class="lbl" x="560" y="40">Toward shoulder &amp; heart →</text>
+ <g id="ruler"><line x1="-100" y1="300" x2="-28" y2="300" stroke="var(--ink)" stroke-width="3"/><line x1="-100" y1="293" x2="-100" y2="307" stroke="var(--ink)" stroke-width="3"/><line x1="-28" y1="293" x2="-28" y2="307" stroke="var(--ink)" stroke-width="3"/><text class="lbl" x="-118" y="326" style="font-size:13px">1 inch (game scale)</text></g>
  <g id="marks"></g>
 </svg>
 </div>
@@ -127,13 +139,15 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 .badge b{display:block;font-size:18px}
 .badge.got{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 16%,var(--bg))}
 .badge:not(.got){opacity:.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .note{color:var(--mut);font-size:14px;margin-top:16px;max-width:90ch}
 .big{font-size:clamp(44px,8vw,72px);font-weight:900;line-height:1;color:var(--band)}
 :root[data-theme=dark] .big{color:#8fb0ff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#8fb0ff}}
 </style>
 <section class="panel">
- <div class="box" id="panel" aria-live="polite"></div>
+ <div class="box" id="panel"></div>
+ <p id="sr" class="sr" role="status" aria-live="polite"></p>
  <p class="note">Practice tool only. Your dialysis team's training, numbers and protocol always come first. Heavy bleeding that won't stop with firm pressure: keep pressing and call 911.</p>
 </section>
 
@@ -141,7 +155,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 {
 const $=s=>document.querySelector(s);
 const svg=$('#arm'),marks=$('#marks'),P=$('#panel'),NS='http://www.w3.org/2000/svg';
-const AX=140,END=860,PX=72,MIN=1.5*PX;
+const AX=140,END=800,PX=72,MIN=1.5*PX;
 const vy=x=>120+85*Math.exp(-(x-AX)/60)+6*Math.sin(x/70);
 let d='';for(let x=AX;x<=END;x+=8)d+=(x==AX?'M':'L')+x+' '+vy(x).toFixed(1)+' ';
 ['#vein','#veinHi','#veinHit','#flow'].forEach(s=>$(s).setAttribute('d',d));
@@ -161,7 +175,7 @@ function award(ok){
  else{S.streak=0;S.miss[S.lvl]=(S.miss[S.lvl]||0)+1}
  hud();
 }
-function fb(html,cls){const f=$('#fb');f.className='fb '+cls;f.innerHTML=html}
+function fb(html,cls){const f=$('#fb');f.className='fb '+cls;f.innerHTML=html;$('#sr').textContent=f.textContent}
 function el(tag,attrs,parent=marks){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
 function txt(x,y,t,fill){const e=el('text',{x,y,class:'lbl',style:`fill:${fill};font-size:14px`});e.textContent=t;return e}
 function needle(x,kind){
@@ -185,15 +199,15 @@ const Q1=[
  {tap:'anast',q:'Tap the <b>anastomosis</b>: the spot where the surgeon joined your artery to your vein.',why:'In an upper-arm fistula this join sits near the elbow. Fast artery blood rushes into the vein from here, which makes the vein grow strong enough to needle.'},
  {tap:'artery',q:'Tap the <b>brachial artery</b>, the vessel feeding the fistula.',why:'The brachial artery runs along the inner upper arm. You never needle it: it supplies the high-pressure flow.'},
  {tap:'vein',q:'Tap the <b>fistula vein</b>, the one you put needles into.',why:'The arterialized cephalic vein runs up the arm toward the shoulder. Both needles go into this vein.'},
- {q:'Which way does blood flow in the fistula vein?',o:['Up the arm, toward the shoulder and heart','Down the arm, toward the hand','It changes with each heartbeat'],a:0,why:'Blood enters at the anastomosis and travels up toward the heart. That direction decides which needle goes where.'},
+ {q:'Which way does blood flow in the fistula vein?',o:['Up the arm, toward the shoulder and heart','Down the arm, toward the elbow and hand','Back and forth with each heartbeat'],a:0,why:'Blood enters at the anastomosis and travels up toward the heart. That direction decides which needle goes where.'},
  {q:'On your daily check, a healthy fistula should feel like…',o:['A steady buzz or purr (the thrill)','A hard, throbbing pulse with little buzz','Cool and still'],a:0,why:'A continuous buzz is normal, and you should hear a whoosh (the bruit). A strong pulse without buzz can mean a narrowing: tell your team. No buzz at all: call right away.'},
- {q:'Which needle goes closer to the anastomosis?',o:['Arterial (red): pulls blood out to the machine','Venous (blue): returns cleaned blood','It doesn’t matter'],a:0,why:'The arterial needle sits upstream; the venous needle returns blood downstream, toward the heart. That way cleaned blood isn’t pulled straight back into the machine (recirculation).'}
+ {q:'Which needle goes closer to the anastomosis?',o:['Arterial (red): pulls blood out to the machine','Venous (blue): returns cleaned blood to you','Either one, as long as they’re far apart'],a:0,why:'The arterial needle sits upstream; the venous needle returns blood downstream, toward the heart. That way cleaned blood isn’t pulled straight back into the machine (recirculation).'}
 ];
 let i1=0;
 function L1(){
  const q=Q1[i1];svg.classList.toggle('tap',!!q.tap);
  P.innerHTML=`<div class="meta">Level 1 · Question ${i1+1} of ${Q1.length}</div><h2>Meet your fistula</h2><p class="q">${q.q}</p>
- ${q.o?`<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`:'<p class="meta">Tap directly on the arm picture above.</p>'}
+ ${q.o?`<div class="opts">${shuffle(q.o.map((_,k)=>k)).map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join('')}</div>`:'<p class="meta">Tap directly on the arm picture above.</p>'}
  <div id="fb" class="fb"></div><div id="after"></div>`;
  if(q.o)P.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer1(+b.dataset.k,b));
 }
@@ -330,10 +344,10 @@ const SC=[
  {s:'A small bruise near yesterday’s site. The buzz is normal and it isn’t swelling.',a:0,w:'Small bruises are common. Keep rotating sites and watch it. Tell your team if it grows, hurts, or the thrill changes.'},
  {s:'You often fall asleep lying on your fistula arm.',a:1,w:'Pressure for hours can slow flow and lead to clotting. Try a pillow or sleeping on the other side.'}
 ];
-let i5=0;
+let i5=0,SC5=SC;
 function L5(){
  marks.innerHTML='';svg.classList.remove('tap');
- const c=SC[i5];
+ const c=SC5[i5];
  P.innerHTML=`<div class="meta">Level 5 · Card ${i5+1} of ${SC.length}</div><h2>Safe or not?</h2>
  <div class="bar"><i style="width:${i5/SC.length*100}%"></i></div>
  <p class="q" style="font-size:20px;font-weight:700">${c.s}</p>
@@ -366,7 +380,7 @@ function go(n){
  if(n==1){if(S.done[1])i1=0;L1()}
  else if(n==2){r2=0;L2()}
  else if(n==3||n==4)LO();
- else if(n==5){i5=0;L5()}
+ else if(n==5){i5=0;SC5=shuffle(SC);L5()}
  else End();
 }
 
