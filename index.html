@@ -23,6 +23,7 @@ a{color:var(--lamp)}
 <style>
 .hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px clamp(12px,3vw,28px);background:var(--deep);border-bottom:1px solid #24504f}
 .hud h1{font-size:clamp(22px,2.6vw,30px);margin-right:auto}
+.hud h1 .ver{font:700 12px Nunito,sans-serif;color:var(--bg);background:var(--lamp);border-radius:8px;padding:2px 7px;vertical-align:middle}
 .hud h1 small{display:block;font:700 13px Nunito,sans-serif;color:var(--mut);margin-top:3px}
 .meter{display:grid;gap:3px;width:clamp(98px,11vw,150px);font-size:13px;color:var(--mut)}
 .meter b{color:var(--ink)}
@@ -31,7 +32,7 @@ a{color:var(--lamp)}
 .hbtn{background:var(--bg3);padding:0 14px;font-weight:700;font-size:14px}
 </style>
 <header class="hud">
- <h1>Steady Hands<small id="nightLbl">Home dialysis nights</small></h1>
+ <h1>Steady Hands <span class="ver">v1.1</span><small id="nightLbl">Home dialysis nights</small></h1>
  <div class="meter"><span>Fistula health <b id="mH">100</b></span><div class="bar"><i id="bH" style="width:100%;background:var(--good)"></i></div></div>
  <div class="meter"><span>Infection risk <b id="mI">0</b></span><div class="bar"><i id="bI" style="width:0;background:#e3b341"></i></div></div>
  <div class="meter"><span>Blood loss <b id="mB">0</b></span><div class="bar"><i id="bB" style="width:0;background:var(--bad)"></i></div></div>
@@ -111,7 +112,7 @@ a{color:var(--lamp)}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:3px;z-index:11;animation:fall 2.4s linear forwards;pointer-events:none}
 </style>
-<p class="foot">A practice game, not a training course. Your home dialysis nurse's teaching, your prescription and your machine's manual come first, and your unit may use different numbers or a different order (for example needle spacing, tourniquet use, or which needle comes out first). Nurse Nia is a made-up coach. Heavy bleeding that won't stop or feeling faint: call 911.</p>
+<p class="foot"><b>Steady Hands v1.1</b> (updated December 14, 2026). A practice game, not a training course. Your home dialysis nurse's teaching, your prescription and your machine's manual come first, and your unit may use different numbers or a different order (for example needle spacing, tourniquet use, or which needle comes out first). Nurse Nia is a made-up coach. Heavy bleeding that won't stop or feeling faint: call 911.</p>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 
 <script>
@@ -506,7 +507,7 @@ window.__GA__={version:1,
  step,progress:()=>S.st==='won'?1:Math.min(1,(S.night+(PHI[S.n.ph]||0)/9)/NIGHTS.length),
  snapshot:()=>clone(S),restore(s){S=clone(s);listeners.forEach(f=>f('restore'))},
  actionTags(a){const id=typeof a==='string'?a:a.id;const T=clone(S),k=T.n.notes.length;apply(T,{id});return(T.n.notes||[]).slice(k).map(x=>x.k+':'+(x.ok?'follow':'violate'))},
- phase:()=>S.n.ph,knowledge:KN};
+ phase:()=>S.n.ph,knowledge:KN,gameVersion:'1.1'};
 
 /* ============ View ============ */
 const $=id=>document.getElementById(id);
@@ -731,7 +732,7 @@ function hist(){try{return JSON.parse(localStorage.getItem('steadyHands.results'
 function saveHist(r){try{const h=hist();h.unshift(r);localStorage.setItem('steadyHands.results',JSON.stringify(h.slice(0,5)))}catch(e){}}
 function stars(k){return `<div class="stars" aria-label="${k} of 3 stars">${[0,1,2].map(i=>i<k?'★':'<span class="off">★</span>').join('')}</div>`}
 function showReady(){const h=hist();
- ov('ready',`<h2>Steady Hands</h2><p style="margin:0;font-size:18px">Five nights of home hemodialysis on an upper-arm fistula. You connect, you watch, you disconnect. Every choice has a consequence for your fistula, your infection risk and your blood.</p>
+ ov('ready',`<h2>Steady Hands <span style="font-size:.45em;color:var(--lamp)">v1.1</span></h2><p style="margin:0;font-size:18px">Five nights of home hemodialysis on an upper-arm fistula. You connect, you watch, you disconnect. Every choice has a consequence for your fistula, your infection risk and your blood.</p>
  <ul><li><b>Goal:</b> get through all five nights with your fistula working.</li><li><b>You lose</b> if fistula health hits 0, infection risk hits 100, or blood loss hits 100. Blood loss resets each night and infection risk halves; fistula damage stays. You can retry a night you lose.</li><li>Nobody tells you the next step. Nurse Nia debriefs you after each night, and every lesson unlocks a sourced card in the field guide.</li><li>Timing games use tap, click or Space.</li></ul>
  <div class="warn">A practice game, not a training course. Your home dialysis nurse's teaching, your prescription and your machine's manual come first. Units differ on details like needle spacing and which needle comes out first.</div>
  ${h.length?`<div class="hist"><b>Your last runs:</b>${h.map(r=>`<span>${r.won?'Won':'Lost'} · ${r.stars}★ · ${r.score} pts</span>`).join('')}</div>`:''}
