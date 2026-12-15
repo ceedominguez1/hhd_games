@@ -27,6 +27,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #game{background:var(--deep);color:#fff}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
 .top h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+.top h1 .ver{font:800 13px Nunito,sans-serif;color:var(--deep);background:var(--sun);border-radius:8px;padding:2px 8px;vertical-align:middle}
 .top p{margin:6px 0 0;color:#cfdaf7;max-width:60ch}
 .hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pill{background:var(--deep2);border-radius:999px;padding:8px 14px;font-weight:800;display:flex;gap:8px;align-items:center}
@@ -86,7 +87,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
  <div class="wrap">
   <div class="top">
    <div>
-    <h1>Hub Hero</h1>
+    <h1>Hub Hero <span class="ver">v1.1</span></h1>
     <p>Practice connecting and disconnecting a dialysis catheter, one clean step at a time. Keep the germs out, keep your shields up.</p>
    </div>
    <div class="hud" aria-live="polite">
@@ -102,7 +103,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
    <div class="panel" id="panel"></div>
    <p id="sr" class="sr" role="status" aria-live="polite"></p>
   </div>
-  <p class="note">Practice only. Always follow the exact steps, products and times your home dialysis nurse taught you. Steps follow the CDC Hemodialysis CVC Scrub-the-Hub protocol.</p>
+  <p class="note"><b>Hub Hero v1.1</b> (updated December 14, 2026). Practice only. Always follow the exact steps, products and times your home dialysis nurse taught you. Steps follow the CDC Hemodialysis CVC Scrub-the-Hub protocol.</p>
  </div>
 </section>
 

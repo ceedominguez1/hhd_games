@@ -25,6 +25,7 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .wrap{max-width:1240px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 header h1{font-size:clamp(30px,5vw,48px);font-weight:900}
+header h1 .ver{font:800 13px Nunito,sans-serif;color:var(--band);background:var(--hi);border-radius:8px;padding:2px 8px;vertical-align:middle}
 header p{margin:4px 0 0;opacity:.88;max-width:60ch}
 .hud{display:flex;gap:10px}
 .hud div{background:rgba(255,255,255,.12);border-radius:14px;padding:6px 14px;text-align:center}
@@ -40,7 +41,7 @@ nav button.on.done::after{color:var(--ok)}
  <div class="wrap">
   <div class="top">
    <div>
-    <h1>Fistula Pro</h1>
+    <h1>Fistula Pro <span class="ver">v1.1</span></h1>
     <p>Train your eye and your routine for an upper-arm fistula: know the anatomy, place the needles, connect, disconnect, and spot the red flags.</p>
    </div>
    <div class="hud" aria-live="polite">
@@ -148,7 +149,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 <section class="panel">
  <div class="box" id="panel"></div>
  <p id="sr" class="sr" role="status" aria-live="polite"></p>
- <p class="note">Practice tool only. Your dialysis team's training, numbers and protocol always come first. Heavy bleeding that won't stop with firm pressure: keep pressing and call 911.</p>
+ <p class="note"><b>Fistula Pro v1.1</b> (updated December 14, 2026). Practice tool only. Your dialysis team's training, numbers and protocol always come first. Heavy bleeding that won't stop with firm pressure: keep pressing and call 911.</p>
 </section>
 
 <script>
